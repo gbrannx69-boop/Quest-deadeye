@@ -1,11 +1,25 @@
-# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v1.4)
-Level 1 only: gun calibration → explore the hall (rats/spiders, no zombies yet) → ambush → corridor → defend atrium (3 waves) → target range (8 targets) → boss THE WARDEN (swinging/lunging/roaring brute, glowing core weak point, spawns infected).
+# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v1.5)
+Level 1 is outside in the graveyard: gun calibration at the gates → explore → zombies climb from graves (area 1) → iron gate auto-opens → crypts/mausoleums (area 2) → gate → manor front (area 3) → big doors auto-open (bell tolls) into Level 2, the existing interior: explore hall → ambush → corridor → defend atrium (3 waves) → target range (8 targets) → boss THE WARDEN (swinging/lunging/roaring brute, glowing core weak point, spawns infected).
 Controls VR: dual pistols, trigger fire, flick wrist down to reload (grip fallback), left stick smooth move, right stick smooth turn, no vignette. Calibration: right stick pitch/yaw, shoot bullseye to lock.
 Flat test: WASD/QE, mouse drag aim, click/Space fire, R reload. ?autostart=level skips calibration.
 Single index.html (Three.js embedded). Needs top-level HTTPS (GitHub Pages) for VR.
 
-Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=1.4
+Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=1.5
 
+v1.5: first level restructured outside — three graveyard areas
+(gates/graveyard, crypts/path, manor front) leading up to the scary
+manor facade with belfry + bell, spires/turrets, big double doors,
+broken/boarded windows, lit flickering windows with a drifting
+silhouette, gargoyles, ravens circling the belfry. Tombstones,
+crosses, obelisks, iron fences/gates (auto-open between areas),
+dead trees, mausoleums, lanterns, moon + stars. Plenty of fog
+outside (denser than indoors) with animated low mist flowing round
+the tombstones, and moonlight casting real shadows over the
+graveyard (2048px directional shadow; tombstones/trees/fences/
+manor/zombies cast, ground receives). Zombies climb out of graves
+and step from mausoleums; crawlers included; rats/spiders outside
+too. Entering the manor continues into the previous interior as
+Level 2 (hall, corridor, atrium, range, Warden unchanged).
 v1.4: ambient rats (8) and spiders (6, plus one lowering on a silk
 thread in the hall) scurry about every room — wall-hugging wander,
 sniff pauses, fleeing the player, gunfire and muzzle flash, faint
