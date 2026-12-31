@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DEADEYE MANOR — Quest VR Horror Shooter v0.1</title>
+<title>DEADEYE MANOR — Quest VR Horror Shooter v0.2</title>
 <script>/* self-update: fetch version.txt, reload once if newer */
-(function(){var CUR='0.1';try{fetch('version.txt?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(!t)return;var v=t.trim();var a=v.split('.').map(Number),b=CUR.split('.').map(Number);for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x>y){if(!sessionStorage.getItem('dm-upd-'+v)){sessionStorage.setItem('dm-upd-'+v,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString());}return;}if(x<y)return;}}).catch(function(){});}catch(e){}})();
+(function(){var CUR='0.2';try{fetch('version.txt?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(!t)return;var v=t.trim();var a=v.split('.').map(Number),b=CUR.split('.').map(Number);for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x>y){if(!sessionStorage.getItem('dm-upd-'+v)){sessionStorage.setItem('dm-upd-'+v,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString());}return;}if(x<y)return;}}).catch(function(){});}catch(e){}})();
 </script>
 <style>html,body{margin:0;height:100%;background:#050505;color:#e8e0d0;font-family:Georgia,serif;overflow:hidden}
 #ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#2a0f0f,#050505 70%);z-index:5;text-align:center;padding:20px}
@@ -11,7 +11,7 @@ button{background:#1a0505;color:#e8d8a8;border:2px solid #8a6a2a;padding:16px 42
 button:hover{background:#3a0a0a}.small{font-size:14px;color:#8a8070;max-width:640px;line-height:1.6}
 #err{color:#f88;max-width:700px;white-space:pre-wrap}
 canvas{display:block}</style></head><body>
-<div id="ui"><h1>DEADEYE MANOR</h1><div class="sub">LEVEL 1 · THE ENTRANCE HALL · v0.1</div>
+<div id="ui"><h1>DEADEYE MANOR</h1><div class="sub">LEVEL 1 · THE ENTRANCE HALL · v0.2</div>
 <button id="vr">ENTER VR</button><button id="flat">PLAY FLAT (TEST)</button>
 <p class="small">Dual pistols · Trigger fire · <b>Flick wrist down to reload</b> · Left stick move · Right stick turn<br>
 Calibrate your aim first, fight through the hall, hold the atrium, clear the target range, face what waits below.<br>
@@ -27,13 +27,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 </script>
 <script>
-const V='0.1', $=id=>document.getElementById(id);
+const V='0.2', $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
-renderer.xr.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+renderer.xr.enabled=true;try{renderer.xr.setReferenceSpaceType('local-floor');}catch(e){}renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x070605);scene.fog=new THREE.FogExp2(0x0a0705,0.016);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,0.05,120);
 const rig=new THREE.Group();rig.position.set(0,0,8);rig.add(camera);camera.position.set(0,1.65,0);scene.add(rig);
+let eyeLift=0; // 1.65 only if session grants 'local' instead of 'local-floor'
 scene.add(new THREE.HemisphereLight(0x8a7355,0x1a0d08,1.55));
 const torch=new THREE.PointLight(0xffc888,30,20,1.4);scene.add(torch);
 
@@ -125,6 +126,7 @@ function makePistol(){const g=new THREE.Group();
 const guns=[{side:0,ammo:12,reserve:72,cool:0,reloading:0,prevVel:new THREE.Vector3(),prevPos:new THREE.Vector3(),flickCd:0},
             {side:1,ammo:12,reserve:72,cool:0,reloading:0,prevVel:new THREE.Vector3(),prevPos:new THREE.Vector3(),flickCd:0}];
 const controllers=[],gunMeshes=[];
+// pistols are children of the XR controllers: full 6DoF position+rotation tracking, not fixed to the view
 for(let i=0;i<2;i++){const c=renderer.xr.getController(i);rig.add(c);controllers.push(c);
  const p=makePistol();p.position.set(0,-.02,-.05);c.add(p);gunMeshes.push(p);
  c.addEventListener('selectstart',()=>fire(i));}
@@ -224,7 +226,7 @@ function startGame(){player.hp=100;player.score=0;player.kills=0;player.dead=fal
  targets.forEach(t=>{t.hit=false;t.g.visible=true;});targetsHit=0;
  pickups.forEach(p=>{p.taken=false;p.g.visible=true;});
  doors.forEach(d=>{d.open=false;d.mesh.position.y=1.7;if(!colliders.includes(d.coll))colliders.push(d.coll);});
- rig.position.set(0,0,8);rig.rotation.y=0;state='calib';
+ rig.position.set(0,eyeLift,8);rig.rotation.y=0;state='calib';
  calibTarget.g.visible=true;calibTarget.hit=false;
  setObjective('CALIBRATE YOUR AIM');
  showPanel(['GUN CALIBRATION','Aim at the target centre and fire.','Right stick ↑↓ pitch · ←→ yaw adjusts aim','Shoot the bullseye to begin'],999);
@@ -310,8 +312,11 @@ addEventListener('pointerdown',e=>{if(state!=='title'&&!renderer.xr.isPresenting
 addEventListener('pointerup',()=>dragging=false);
 addEventListener('pointermove',e=>{if(dragging){flatYaw-=e.movementX*.003;flatPitch=THREE.MathUtils.clamp(flatPitch-e.movementY*.003,-1.2,1.2);}});
 function pad(i){try{const s=renderer.xr.getSession();if(!s)return null;
+ const want=i===0?'left':'right';
  const src=[...s.inputSources].filter(x=>x.gamepad);
- return src[i]&&src[i].gamepad?src[i].gamepad:null;}catch(e){return null;}}
+ const byHand=src.find(x=>x.handedness===want);
+ const pick=byHand||src[i];
+ return pick&&pick.gamepad?pick.gamepad:null;}catch(e){return null;}}
 function collide(pos){for(const c of colliders){
  if(pos.x>c.minX-.35&&pos.x<c.maxX+.35&&pos.z>c.minZ-.35&&pos.z<c.maxZ+.35){
   const dxl=Math.abs(pos.x-(c.minX-.35)),dxr=Math.abs(pos.x-(c.maxX+.35));
@@ -321,8 +326,10 @@ function collide(pos){for(const c of colliders){
   else if(m===dzl)pos.z=c.minZ-.35;else pos.z=c.maxZ+.35;}}
  pos.x=THREE.MathUtils.clamp(pos.x,-8.4,8.4);pos.z=THREE.MathUtils.clamp(pos.z,-81.4,9.4);}
 let prevT=performance.now(),groanT=5;
-function update(){const now=performance.now();let dt=Math.min(.05,(now-prevT)/1000);prevT=now;
+function update(){try{updateInner();}catch(e){if(!window.__dmErr){window.__dmErr=1;try{showPanel(['ERROR',(e&&e.message?e.message:String(e)).slice(0,60)],999);}catch(_){}}try{renderer.render(scene,camera);}catch(_){}}}
+function updateInner(){const now=performance.now();let dt=Math.min(.05,(now-prevT)/1000);prevT=now;
  const t=now/1000;
+ flatGun.visible=!renderer.xr.isPresenting;gunMeshes.forEach(p=>p.visible=renderer.xr.isPresenting);
  // torch follows head
  camera.getWorldPosition(torch.position);torch.intensity=28+Math.sin(t*13)*1.6+Math.sin(t*31)*1.2;
  if(phaseT>0&&phaseT<900){phaseT-=dt;if(phaseT<=0)panel.m.visible=false;}
@@ -412,24 +419,54 @@ function update(){const now=performance.now();let dt=Math.min(.05,(now-prevT)/10
  else if(state==='range'){rangeT+=dt;
   targets.forEach((tg,i)=>{if(!tg.hit)tg.g.position.y=tg.baseY+Math.sin(t*1.6+i*1.7)*.14;});}
  else if(state==='toBoss'&&rig.position.z<-62)startBoss();
- if(shake>0){shake-=dt;camera.position.x=R(-1,1)*shake*.06;camera.position.y=1.65+R(-1,1)*shake*.06;}
- else{camera.position.x=0;camera.position.y=1.65;}
+ if(!renderer.xr.isPresenting){ // never fight the XR head pose
+  if(shake>0){shake-=dt;camera.position.x=R(-1,1)*shake*.06;camera.position.y=1.65+R(-1,1)*shake*.06;}
+  else{camera.position.x=0;camera.position.y=1.65;}}
+ else if(shake>0){shake-=dt;rig.position.y=eyeLift+R(-1,1)*shake*.04;}
+ else rig.position.y=eyeLift;
  if(hudDirty){drawHUD();hudDirty=false;}
  renderer.render(scene,camera);}
 // ---------- VR entry ----------
-async function enterVR(){audio();$('err').textContent='';
- if(!navigator.xr){$('err').textContent='WebXR not available in this browser. Open this page in Quest Browser.';return;}
- try{const ok=await navigator.xr.isSessionSupported('immersive-vr');
-  if(!ok)throw new Error('Immersive VR not supported here.');
-  let session;
-  try{session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});}
-  catch(e){session=await navigator.xr.requestSession('immersive-vr',{});}
-  try{if(session.updateTargetFrameRate)await session.updateTargetFrameRate(72);}catch(e){}
-  await renderer.xr.setSession(session);$('ui').style.display='none';startGame();
- }catch(e){$('err').textContent='VR failed: '+e.message;}}
+let vrStarting=false;
+function enterVR(){
+ if(vrStarting||renderer.xr.isPresenting)return;
+ $('err').textContent='';
+ if(!navigator.xr||!navigator.xr.requestSession){
+  $('err').textContent='WebXR not available in this browser. Open this page in Quest Browser.';return;}
+ vrStarting=true;
+ // Request the session synchronously in the tap: awaiting anything first
+ // (isSessionSupported, updateTargetFrameRate) can lose the user gesture
+ // or deadlock before setSession, leaving a blank immersive screen.
+ let request;
+ try{request=navigator.xr.requestSession('immersive-vr',
+  {optionalFeatures:['local-floor','bounded-floor','layers']});}
+ catch(e){request=Promise.reject(e);}
+ audio();
+ request.then(session=>{
+  const en=session.enabledFeatures;
+  const ref=(!en||en.indexOf('local-floor')>=0)?'local-floor':'local';
+  eyeLift=(ref==='local')?1.65:0;rig.position.y=eyeLift;
+  try{renderer.xr.setReferenceSpaceType(ref);}catch(e){}
+  return renderer.xr.setSession(session).then(()=>{
+   vrStarting=false;
+   // 72Hz target, fire-and-forget AFTER presenting; never awaited
+   try{const rates=session.supportedFrameRates;let rate=72;
+    if(rates&&rates.length){const ok=[...rates].filter(r=>r<=72.5);
+     rate=ok.length?Math.max(...ok):Math.min(...rates);}
+    if(session.updateTargetFrameRate){const pr=session.updateTargetFrameRate(rate);
+     if(pr&&pr.catch)pr.catch(()=>{});}}catch(e){}
+   $('ui').style.display='none';startGame();
+  },err=>{ // granted but could not attach: end cleanly, no blank session
+   vrStarting=false;
+   try{const pr=session.end();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}
+   throw err;});
+ }).catch(e=>{vrStarting=false;eyeLift=0;rig.position.y=0;
+  $('ui').style.display='flex';
+  $('err').textContent='VR failed: '+(e&&e.message?e.message:e)+' — tap ENTER VR to retry.';});
+}
 $('vr').onclick=enterVR;
 $('flat').onclick=()=>{audio();$('ui').style.display='none';startGame();};
-renderer.xr.addEventListener('sessionend',()=>{$('ui').style.display='flex';state='title';});
+renderer.xr.addEventListener('sessionend',()=>{vrStarting=false;eyeLift=0;rig.position.y=0;$('ui').style.display='flex';state='title';});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);});
 window.__game={scene,rig,enemies,targets,guns,player,doors,startGame,beginLevel,fire,spawnEnemy,
