@@ -1,29 +1,32 @@
-# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v2.3)
-One room, COD Zombies style: gun calibration, then hold the manor room
-against 10 waves of zombies tearing through six boarded entries
-(north/south double doors, west/east moon windows, west/east side
-doors). Hold A at a damaged entry to hammer boards back (+10 points
-per board, 0.6s per board, five boards per entry; blocked while a
-zombie is tearing that entry). Brief repair pause between waves with
-ammo/herb drops. After wave 10 the Warden smashes through the north
-doors; adds come through the entries. Zombie types: classic variants,
-crawlers, ribcage (model carved to rib ridges/limb bones/skull), fat
-bloated (reshaped model, slow tank, no acid), screamer (fast runner,
-arms waving, screams). Start screen shows a rotating six-zombie
-showcase lineup plus an animated rat and spider with articulated
-legs (the in-game critters use the same jointed legs). No
-outside/graveyard, no large spiders.
-Controls VR: dual pistols, trigger fire, point gun down + B/Y to
-reload (flick/grip fallbacks), hold A to repair boards, left stick
-smooth move, right stick smooth turn, no vignette. Calibration:
-right stick pitch/yaw, shoot bullseye to lock.
-Flat test: WASD/QE, mouse drag aim, click/Space fire, R reload,
-hold F to repair. ?autostart=level skips calibration.
+# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v2.4)
+Original layout: gun calibration, explore the entrance hall, then
+hall ambush -> corridor -> atrium barricade defence (3 waves) ->
+target range finale (8 targets) -> crypt boss, the Warden.
+Updated rats and spiders restored from the later builds: near-black,
+smaller, hairy (fur texture + bristle shells, whiskers, dark skin,
+no cartoon pink), articulated legs that join properly (rat
+hip/shoulder + knee + foot, diagonal trot; spider coxa + femur +
+knee + tibia, alternating tetrapod gait), burst-and-freeze rat
+scurrying with weaving, bounding spine-flex gait, tail lashing and
+rear-up sniffing pauses; lazy-built when approached. The v2.0
+updated zombies (ribcage/fat/screamer/showcase, pre-colour-change)
+are archived for later in
+~/workspace/quest-horror-backups/zombies-pre-colour-v2.0/ and are
+not in this build.
+Controls VR: dual pistols, trigger fire, flick wrist down to reload
+(grip fallback), left stick smooth move, right stick smooth turn,
+no vignette. Calibration: right stick pitch/yaw, shoot bullseye.
+Flat test: WASD/QE, mouse drag aim, click/Space fire, R reload.
+?autostart=level skips calibration.
 Single index.html (Three.js embedded). Needs top-level HTTPS
 (GitHub Pages) for VR.
 
-Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=2.3
+Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=2.4
 
+v2.4: original v1.4 layout (as v2.3) with the updated rats and
+spiders restored from v1.8/v2.0 (black, smaller, hairy, burst
+scurry, jointed legs) at Gordon's direction. Updated v2.0 zombies
+before the colour change archived for later (see above).
 v2.3: revert to the v1.4 build (original hall/corridor/atrium/range/crypt
 layout) at Gordon's direction; version bumped so cache/self-update
 picks it up, content is v1.4.
