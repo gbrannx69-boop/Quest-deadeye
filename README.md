@@ -1,4 +1,4 @@
-# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v2.1)
+# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v2.2)
 One room, COD Zombies style: gun calibration, then hold the manor room
 against 10 waves of zombies tearing through six boarded entries
 (north/south double doors, west/east moon windows, west/east side
@@ -22,9 +22,11 @@ hold F to repair. ?autostart=level skips calibration.
 Single index.html (Three.js embedded). Needs top-level HTTPS
 (GitHub Pages) for VR.
 
-Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=2.1
+Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=2.2
 
-v2.1: ribcage zombie gets a drawn ribcage texture (pale rib arcs,
+v2.2: revert to the v2.0 build at Gordon's direction (version bumped
+so cache/self-update picks it up; content is v2.0).
+v2.1 (reverted): ribcage zombie gets a drawn ribcage texture (pale rib arcs,
 near-black gaps, sternum/spine) and drawn limb bones/skull painted
 onto the model atlas by vertex UV, on top of the carved geometry;
 jackets and hair mixed up — ten jacket/trouser/skin/hair palettes
