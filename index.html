@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DEADEYE MANOR — Quest VR Horror Shooter v1.3</title>
+<title>DEADEYE MANOR — Quest VR Horror Shooter v1.4</title>
 <script>/* self-update: fetch version.txt, reload once if newer */
-(function(){var CUR='1.3';try{fetch('version.txt?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(!t)return;var v=t.trim();var a=v.split('.').map(Number),b=CUR.split('.').map(Number);for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x>y){if(!sessionStorage.getItem('dm-upd-'+v)){sessionStorage.setItem('dm-upd-'+v,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString());}return;}if(x<y)return;}}).catch(function(){});}catch(e){}})();
+(function(){var CUR='1.4';try{fetch('version.txt?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(!t)return;var v=t.trim();var a=v.split('.').map(Number),b=CUR.split('.').map(Number);for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x>y){if(!sessionStorage.getItem('dm-upd-'+v)){sessionStorage.setItem('dm-upd-'+v,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString());}return;}if(x<y)return;}}).catch(function(){});}catch(e){}})();
 </script>
 <style>html,body{margin:0;height:100%;background:#050505;color:#e8e0d0;font-family:Georgia,serif;overflow:hidden}
 #ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#2a0f0f,#050505 70%);z-index:5;text-align:center;padding:20px}
@@ -11,7 +11,7 @@ button{background:#1a0505;color:#e8d8a8;border:2px solid #8a6a2a;padding:16px 42
 button:hover{background:#3a0a0a}.small{font-size:14px;color:#8a8070;max-width:640px;line-height:1.6}
 #err{color:#f88;max-width:700px;white-space:pre-wrap}
 canvas{display:block}</style></head><body>
-<div id="ui"><h1>DEADEYE MANOR</h1><div class="sub">LEVEL 1 · THE ENTRANCE HALL · v1.3</div>
+<div id="ui"><h1>DEADEYE MANOR</h1><div class="sub">LEVEL 1 · THE ENTRANCE HALL · v1.4</div>
 <button id="vr">ENTER VR</button><button id="flat">PLAY FLAT (TEST)</button>
 <p class="small">Dual pistols · Trigger fire · <b>Flick wrist down to reload</b> · Left stick move · Right stick turn<br>
 Calibrate your aim first, fight through the hall, hold the atrium, clear the target range, face what waits below.<br>
@@ -206,8 +206,16 @@ function divider(z,halfW,mat,doorX=0){ // v1.2: hall double doors moved to the s
  if(lW>0)box(lW,4.6,.4,mat,-halfW+lW/2,2.3,z,scene,true);
  if(rW>0)box(rW,4.6,.4,mat,doorX+1.2+rW/2,2.3,z,scene,true);
  box(2.4,1.2,.4,mat,doorX,4,z);
- const d=box(2.4,3.4,.16,M.wood,doorX,1.7,z);box(.12,.12,.1,M.brass,doorX+.9,1.6,z+.15,d.parent);
- doors.push({mesh:d,z,x:doorX,open:false,coll:{minX:doorX-1.2,maxX:doorX+1.2,minZ:z-.25,maxZ:z+.25}});colliders.push(doors[doors.length-1].coll);}
+ // v1.4: proper hinged double leaves, pivots on the jambs, swinging
+ // away from the approaching player into the next room (-Z)
+ const leaves=[];
+ for(const side of[-1,1]){const pivot=new THREE.Group();
+  pivot.position.set(doorX+side*1.2,0,z);scene.add(pivot);
+  const leaf=box(1.18,3.4,.16,M.wood,-side*.59,1.7,0,pivot);
+  leaves.push({pivot,mesh:leaf,side});}
+ doors.push({mesh:leaves[0].mesh,leaves,z,x:doorX,open:false,openT:0,
+  coll:{minX:doorX-1.2,maxX:doorX+1.2,minZ:z-.25,maxZ:z+.25}});
+ colliders.push(doors[doors.length-1].coll);}
 divider(-8,7,M.wall,1.9);divider(-24,3.2,M.wall);divider(-44,8,M.wall);divider(-60,6,M.stone);
 // props: pillars, tables, crates, candles, portraits, chandelier, barricade, altar
 for(const z of[4,-2])for(const x of[-5.6,5.6]){box(.9,4.6,.9,M.stone,x,2.3,z,scene,true);box(1.3,.35,1.3,M.stone,x,4.35,z);}
@@ -642,7 +650,7 @@ const sWhoosh=pos=>{const sp=pos?spatial(pos):{pan:0,vol:1};
 const sSlam=pos=>{const sp=pos?spatial(pos):{pan:0,vol:1};
  noise(.5,150,.8*sp.vol,'lowpass',sp.pan);tone(72,34,.55,.5*sp.vol,'sine',sp.pan);};
 const sHurt=()=>tone(220,90,.25,.35), sPickup=()=>{tone(660,660,.09,.15,'sine');setTimeout(()=>tone(990,990,.12,.15,'sine'),90);};
-const sDoor=()=>noise(.7,300,.25), sClang=()=>tone(1900,1500,.3,.2,'triangle');
+const sDoor=()=>{noise(1.4,420,.2,'bandpass');tone(R(140,190),70,1.2,.1,'triangle');setTimeout(()=>noise(.25,160,.3),1250);}, sClang=()=>tone(1900,1500,.3,.2,'triangle');
 function spatial(pos){const dx=pos.x-rig.position.x,dz=pos.z-rig.position.z;
  const d=Math.hypot(dx,dz);return{pan:THREE.MathUtils.clamp(dx/9,-.85,.85),vol:THREE.MathUtils.clamp(7/(3+d),.18,1)};}
 const sScrape=pos=>{const s=spatial(pos);noise(.65,650,.34*s.vol,'bandpass',s.pan);
@@ -1912,7 +1920,7 @@ const player={hp:100,score:0,kills:0,dead:false};
 let state='title',objective='',phaseT=0,wave=0,spawnQueue=0,spawnT=0,targetsHit=0,rangeT=0,shake=0;
 function setObjective(s){objective=s;hudDirty=true;}
 function openDoor(i){const d=doors[i];if(d.open)return;d.open=true;sDoor();
- const ci=colliders.indexOf(d.coll);if(ci>=0)colliders.splice(ci,1);}
+ showPanel(['THE DOOR CREAKS OPEN…'],2.2);}
 function showPanel(lines,secs=4){drawPanel(panel,lines);panel.m.visible=true;phaseT=secs;}
 function startGame(){player.hp=100;player.score=0;player.kills=0;player.dead=false;
  guns.forEach(g=>{g.ammo=12;g.reserve=72;g.reloading=0;});
@@ -1921,19 +1929,30 @@ function startGame(){player.hp=100;player.score=0;player.kills=0;player.dead=fal
  bursts.forEach(b=>scene.remove(b.pts));bursts.length=0;
  targets.forEach(t=>{t.hit=false;t.g.visible=true;});targetsHit=0;
  pickups.forEach(p=>{p.taken=false;p.g.visible=true;});
- doors.forEach(d=>{d.open=false;d.mesh.position.y=1.7;if(!colliders.includes(d.coll))colliders.push(d.coll);});
+ doors.forEach(d=>{d.open=false;d.openT=0;
+  for(const lf of d.leaves)lf.pivot.rotation.y=0;
+  if(!colliders.includes(d.coll))colliders.push(d.coll);});
  rig.position.set(0,eyeLift,8);rig.rotation.y=0;state='calib';
  calibTarget.g.visible=true;calibTarget.hit=false;
  setObjective('CALIBRATE YOUR AIM');
  showPanel(['GUN CALIBRATION','Aim at the target centre and fire.','Right stick ↑↓ pitch · ←→ yaw adjusts aim','Shoot the bullseye to begin'],999);
  gunMeshes.forEach(p=>p.userData.laser.material.opacity=.55);hudDirty=true;}
-function beginLevel(){state='move';calibTarget.g.visible=false;
+let introT=0;
+function beginLevel(){state='intro';introT=0;calibTarget.g.visible=false;
  gunMeshes.forEach(p=>p.userData.laser.material.opacity=.0);
- setObjective('FIGHT THROUGH THE HALL →');
- showPanel(['LEVEL 1 — THE ENTRANCE HALL','Something is moving in the dark…'],4);
- spawnEnemy(0,0,{zone:'hall'});spawnEnemy(0,0,{zone:'hall',delay:.7});
- spawnEnemy(0,0,{zone:'corridor',delay:1.2});spawnEnemy(0,0,{zone:'corridor',delay:2});
- spawnEnemy(0,0,{zone:'corridor',delay:2.8,crawler:true});}
+ setObjective('EXPLORE THE HALL →');
+ showPanel(['LEVEL 1 — THE ENTRANCE HALL',
+  'Walk the hall. Mind the rats.','Something is listening…'],5);}
+function startAmbush(){state='move';
+ setObjective('FIGHT THROUGH THE HALL');
+ showPanel(['THEY ARE COMING','Hold the hall!'],3.5);sRoar(null);
+ spawnEnemy(0,0,{zone:'hall'});spawnEnemy(0,0,{zone:'hall',delay:.8});
+ spawnEnemy(0,0,{zone:'hall',delay:1.7,crawler:true});}
+function startCorridor(){state='corridor';
+ setObjective('CLEAR THE CORRIDOR →');
+ spawnEnemy(0,0,{zone:'corridor',delay:.4});
+ spawnEnemy(0,0,{zone:'corridor',delay:1.3});
+ spawnEnemy(0,0,{zone:'corridor',delay:2.2,crawler:true});}
 function startDefend(){state='defend';wave=0;setObjective('HOLD THE ATRIUM');
  showPanel(['HOLD THE ATRIUM','They are coming through the dark. Do not let them past.'],4);nextWave();}
 function nextWave(){wave++;spawnQueue=3+wave*2;spawnT=0;
@@ -1957,7 +1976,7 @@ function tracer(a,b,color=0xffdd88){const g=new THREE.BufferGeometry().setFromPo
  scene.add(l);tracers.push({l,t:.07});}
 function reload(i){const g=guns[i];if(g.reloading>0||g.ammo===12||g.reserve<=0)return;
  g.reloading=.85;sReload();hudDirty=true;}
-function fire(i){audio();if(state==='title')return;
+function fire(i){audio();if(state==='title')return;scareCritters();
  if(state==='win'||state==='dead'){startGame();return;}
  const g=guns[i];if(g.cool>0||g.reloading>0)return;g.cool=.22;
  if(g.ammo<=0){sDry();reload(i);return;}
@@ -2115,7 +2134,12 @@ function updateInner(){const now=performance.now();let dt=Math.min(.05,(now-prev
  flashLights.forEach(l=>{l.intensity*=Math.exp(-dt*26);if(l.intensity<.05)l.intensity=0;});
  tracers.forEach((tr,i)=>{tr.t-=dt;tr.l.material.opacity=Math.max(0,tr.t*10);
   if(tr.t<=0){scene.remove(tr.l);tracers.splice(i,1);}});
- doors.forEach(d=>{if(d.open&&d.mesh.position.y>-1.8)d.mesh.position.y-=dt*1.4;});
+ doors.forEach(d=>{if(d.open&&d.openT<1){d.openT=Math.min(1,d.openT+dt/1.7);
+   const e=d.openT*d.openT*(3-2*d.openT); // smoothstep swing
+   for(const lf of d.leaves)lf.pivot.rotation.y=-lf.side*e*1.62;
+   if(d.openT>.45){const ci=colliders.indexOf(d.coll);
+    if(ci>=0)colliders.splice(ci,1);}}});
+ updateCritters(dt,t);
  flames.forEach((f,i)=>{const s=1+Math.sin(t*17+i*2.7)*.22+Math.sin(t*29+i)*.12;
   f.scale.set(.06*s,.1*(2-s)*.85,.06*s);});
  chandeliers.forEach((c,i)=>{c.rotation.z=Math.sin(t*.7+i*2)*.022;c.rotation.x=Math.cos(t*.55+i)*.018;});
@@ -2377,10 +2401,19 @@ function updateInner(){const now=performance.now();let dt=Math.min(.05,(now-prev
    m.position.z=THREE.MathUtils.clamp(m.position.z,-81.4,9.4);});
  // phase progression
  const alive=enemies.filter(e=>!e.dead&&!e.boss).length;
- if(state==='move'){
-  if(rig.position.z<-7&&alive<=2)openDoor(0);
-  if(rig.position.z<-23&&alive===0){openDoor(1);}
-  if(rig.position.z<-26)startDefend();}
+ if(state==='intro'){introT+=dt;
+  if(introT>18&&introT<18.1)showPanel(['THE FAR DOORS','Walk to the green doors at the end of the hall.'],4);
+  if(rig.position.z<-5)startAmbush();}
+ else if(state==='move'){
+  if(alive===0){openDoor(0);setObjective('ENTER THE CORRIDOR →');
+   showPanel(['HALL CLEAR','The green doors swing open…'],3.5);
+   state='toCorridor';}}
+ else if(state==='toCorridor'&&rig.position.z<-9.5)startCorridor();
+ else if(state==='corridor'){
+  if(alive===0){openDoor(1);setObjective('ENTER THE ATRIUM →');
+   showPanel(['CORRIDOR CLEAR','The atrium door swings open…'],3.5);
+   state='toAtrium';}}
+ else if(state==='toAtrium'&&rig.position.z<-26)startDefend();
  else if(state==='defend'){
   if(spawnQueue>0){spawnT-=dt;if(spawnT<=0){spawnT=1.15;spawnQueue--;
    spawnEnemy(0,0,{zone:'atrium',hp:60+wave*15,speed:R(.85,1.25)+wave*.08,crawlerChance:.3});}}
@@ -2518,7 +2551,7 @@ for(const [z,hw,mA,mB,dx] of [[-8,7,RM.wallpaper,RM.peeling,1.9],[-24,3.2,RM.pee
  for(const f of[-1,1]){for(const s of[-1,1])
    box(.16,3.5,.09,RM.trim,dx+s*1.28,1.75,z+f*.24);
   box(2.72,.18,.09,RM.trim,dx,3.48,z+f*.24);}}
-for(const d of doors)d.mesh.material=RM.cabinet;
+for(const d of doors)for(const lf of d.leaves)lf.mesh.material=RM.cabinet;
 for(const [w,l,x,z] of [[3.6,15,0,0],[2.1,14,0,-16],[5.4,17,0,-34.5]]){
  const r=roomPanel(w,l,RM.carpet,w/1.8,l/1.8);
  r.rotation.x=-Math.PI/2;r.position.set(x,.02,z);r.receiveShadow=true;}
@@ -2569,13 +2602,14 @@ scene.traverse(o=>{if(o.isHemisphereLight)o.intensity=.85;});
   for(let i=0;i<26;i++){g.fillStyle=`rgba(230,255,238,${R(.1,.4)})`;
    g.fillRect(Math.random()*w,Math.random()*h,R(2,7),R(8,30));}},1,1);
  const greenPaneM=new THREE.MeshBasicMaterial({map:greenPaneTex});
- const door0=doors[0].mesh;
- for(const sd of[-1,1]){const pane=new THREE.Mesh(new THREE.PlaneGeometry(.92,2.55),greenPaneM);
-  pane.position.set(sd*.56,.28,.09);pane.userData.noMerge=true;door0.add(pane);
-  for(const bx of[-.31,0,.31])box(.045,2.55,.04,RM.trim,sd*.56+bx,.28,.1,door0);
-  for(const by of[-.85,-.28,.28,.85])box(.92,.045,.04,RM.trim,sd*.56,.28+by,.1,door0);
-  box(1.02,.12,.05,RM.trim,sd*.56,1.62,.1,door0);box(1.02,.5,.05,RM.cabinet,sd*.56,-1.32,.09,door0);}
- box(.09,3.4,.06,RM.trim,0,0,.1,door0);
+ for(const lf of doors[0].leaves){const door0=lf.mesh;
+  const pane=new THREE.Mesh(new THREE.PlaneGeometry(.92,2.55),greenPaneM);
+  pane.position.set(0,.28,.09);pane.userData.noMerge=true;door0.add(pane);
+  for(const bx of[-.31,0,.31])box(.045,2.55,.04,RM.trim,bx,.28,.1,door0);
+  for(const by of[-.85,-.28,.28,.85])box(.92,.045,.04,RM.trim,0,.28+by,.1,door0);
+  box(1.02,.12,.05,RM.trim,0,1.62,.1,door0);
+  box(1.02,.5,.05,RM.cabinet,0,-1.32,.09,door0);
+  box(.07,3.4,.06,RM.trim,-lf.side*.55,0,.1,door0);}
  const greenGlow=new THREE.PointLight(0x63e68e,16,17,1.7);
  greenGlow.position.set(1.9,2.1,-6.9);scene.add(greenGlow);
  // long windowpane light pool + shadows across the hall floor
@@ -2717,16 +2751,17 @@ scene.fog.color.set(0x0a1710);scene.fog.density=.023; // v1.2: more fog (Gordon)
 
 // ---- v1.0 upgraded objects: panelled doors, fireplace detail,
 // staircase runner, battened crates, barricade sandbags, altar dressing
-{for(const [di,d] of doors.entries()){
-  for(const side of[-1,1]){
-   if(di===0&&side>0)continue; // green glazed panes on the hall side
-   for(const py of[.82,-.55])for(const px of[-.56,.56]){
-    box(.92,1.06,.05,RM.trim,px,py,side*.1,d.mesh);
-    box(.74,.88,.06,RM.cabinet,px,py,side*.11,d.mesh);}
-   box(2.2,.14,.05,RM.trim,0,.14,side*.1,d.mesh);
-   const knob=part(d.mesh,_unitSph,M.brass,.92,-.1,side*.17,.055,.055,.055);
-   cyl(.025,.09,M.brass,.92,-.1,side*.12,d.mesh).rotation.x=Math.PI/2;}
-  for(const hy of[-1.25,0,1.25])box(.1,.24,.05,M.iron,-1.16,hy,.1,d.mesh);}
+{for(const [di,d] of doors.entries())for(const lf of d.leaves){
+  for(const face of[-1,1]){
+   if(di===0&&face>0)continue; // green glazed panes on the hall side
+   for(const py of[.82,-.55]){
+    box(.92,1.06,.05,RM.trim,0,py,face*.1,lf.mesh);
+    box(.74,.88,.06,RM.cabinet,0,py,face*.11,lf.mesh);}
+   box(1.05,.14,.05,RM.trim,0,.14,face*.1,lf.mesh);
+   part(lf.mesh,_unitSph,M.brass,-lf.side*.44,-.1,face*.17,.055,.055,.055);
+   cyl(.025,.09,M.brass,-lf.side*.44,-.1,face*.12,lf.mesh).rotation.x=Math.PI/2;}
+  for(const hy of[-1.25,0,1.25])
+   box(.09,.24,.05,M.iron,lf.side*.55,hy,.1,lf.mesh);}
  // fireplace surround, mantel, grate, hearth, portrait above
  const fp=new THREE.Group();fp.position.set(6.55,0,-2.6);fp.rotation.y=-Math.PI/2;scene.add(fp);
  for(const sd of[-1,1]){box(.34,1.85,.5,RM.blocks,sd*.92,.92,.02,fp);
@@ -2836,9 +2871,148 @@ function decorTexMat(key,tint){const e=DECOR_DATA.tex[key];
   roughnessMap:mk(e.Rough,false),color:tint,roughness:.95});}
 const pineDoorMat=decorTexMat('pineDoor',0xbfae96);
 const medievalMat=decorTexMat('medieval',0xa89880);
-for(const d of doors)d.mesh.material=pineDoorMat;
+for(const d of doors)for(const lf of d.leaves)lf.mesh.material=pineDoorMat;
 scene.traverse(o=>{if(o.isMesh&&o.material===RM.cabinet&&
   Math.abs(o.position.z+29.55)<.2)o.material=medievalMat;}); // barricade planks
+
+// ---- v1.4 ambient critters: rats + spiders scurrying about ----
+// Low-poly merged models, few draw calls. They wander their own room,
+// pause and sniff, and flee the player, gunfire and muzzle flash.
+const critters=[];let critterSndT=0;
+const _ratFur=new THREE.MeshStandardMaterial({color:0x4a423c,roughness:1});
+const _ratFur2=new THREE.MeshStandardMaterial({color:0x2e2a28,roughness:1});
+const _pink=new THREE.MeshStandardMaterial({color:0x9a6a62,roughness:.9});
+const _spiderM=new THREE.MeshStandardMaterial({color:0x1c1713,roughness:.85});
+const _spiderM2=new THREE.MeshStandardMaterial({color:0x33241a,roughness:.85});
+const _eyeM=new THREE.MeshBasicMaterial({color:0x0a0a0a});
+function makeRat(dark){const g=new THREE.Group(),fur=dark?_ratFur2:_ratFur;
+ const body=new THREE.Group();g.add(body);
+ part(body,_unitSph,fur,0,.13,0,.105,.095,.21); // body, head toward -Z
+ part(body,_unitSph,fur,0,.15,-.2,.075,.07,.1); // head
+ const snout=new THREE.Mesh(new THREE.ConeGeometry(.045,.13,8),fur);
+ snout.position.set(0,.125,-.32);snout.rotation.x=-Math.PI/2;body.add(snout);
+ part(body,_unitSph,_pink,0,.125,-.385,.016,.014,.016); // nose
+ for(const sd of[-1,1]){
+  part(body,_unitSph,_pink,sd*.055,.225,-.16,.032,.04,.014); // ears
+  part(body,_unitSph,_eyeM,sd*.048,.175,-.265,.013,.013,.013); // eyes
+  for(const zz of[-.13,.14]){const leg=cyl(.016,.13,fur,sd*.085,.06,zz,body);
+   leg.rotation.z=sd*.5;}}
+ mergeChildren(body);
+ const tail=new THREE.Group();tail.position.set(0,.13,.2);g.add(tail);
+ let px=0,pz=0;
+ for(let i=0;i<5;i++){const seg=cyl(.011-i*.0016,.11,_pink,px,.005-i*.012,pz+.05,tail);
+  seg.rotation.x=Math.PI/2.25;seg.rotation.y=Math.sin(i*1.2)*.35;
+  px+=Math.sin(i*1.2)*.035;pz+=.095;}
+ mergeChildren(tail);
+ g.traverse(o=>{o.userData.noMerge=true;});
+ scene.add(g);return{g,body,tail};}
+function makeSpider(big){const g=new THREE.Group(),mat=big?_spiderM2:_spiderM;
+ const body=new THREE.Group();g.add(body);
+ part(body,_unitSph,mat,0,.14,.13,.11,.1,.15); // abdomen
+ part(body,_unitSph,mat,0,.13,-.06,.075,.065,.085); // cephalothorax
+ for(const sd of[-1,1])part(body,_unitSph,_eyeM,sd*.03,.16,-.135,.014,.014,.014);
+ mergeChildren(body);
+ const legGroups=[];
+ for(const sd of[-1,1]){const lg=new THREE.Group();lg.position.set(0,.13,0);
+  g.add(lg);legGroups.push(lg);
+  for(let i=0;i<4;i++){const z=-.09+i*.075,spread=.16+i*.035;
+   const upper=cyl(.013,.24,mat,sd*(.1+spread*.45),.075,z+(i-1.5)*.05,lg);
+   upper.rotation.z=sd*1.15;upper.rotation.y=(i-1.5)*.38;
+   const lower=cyl(.01,.26,mat,sd*(.2+spread*.75),-.045,z+(i-1.5)*.11,lg);
+   lower.rotation.z=sd*.42;lower.rotation.y=(i-1.5)*.38;}}
+ legGroups.forEach(lg=>mergeChildren(lg));
+ if(big)g.scale.setScalar(1.45);
+ g.traverse(o=>{o.userData.noMerge=true;});
+ scene.add(g);return{g,body,legGroups};}
+// room zones: [minX,maxX,minZ,maxZ] inset from walls; critters stay home
+const _zones={hall:[-6.3,6.3,-7.2,9.2],corridor:[-2.5,2.5,-23.2,-8.8],
+ atrium:[-7.3,7.3,-43.2,-24.8],range:[-5.3,5.3,-59.2,-44.8],
+ crypt:[-8.3,8.3,-81.2,-60.8]};
+function critterTarget(c,fleeFrom){const zn=c.zone;
+ if(fleeFrom){const dx=c.g.position.x-fleeFrom.x,dz=c.g.position.z-fleeFrom.z;
+  const d=Math.hypot(dx,dz)||1;
+  return{x:THREE.MathUtils.clamp(c.g.position.x+dx/d*R(2.5,4.5),zn[0],zn[1]),
+   z:THREE.MathUtils.clamp(c.g.position.z+dz/d*R(2.5,4.5),zn[2],zn[3])};}
+ // hug the walls mostly, like real rats
+ if(Math.random()<.65){const side=Math.random()<.5?zn[0]:zn[1];
+  return{x:side+(side<0?R(0,.5):-R(0,.5)),
+   z:R(zn[2],zn[3])};}
+ return{x:R(zn[0],zn[1]),z:R(zn[2],zn[3])};}
+function addCritter(kind,zoneName,x,z,big=false){
+ const made=kind==='rat'?makeRat(Math.random()<.5):makeSpider(big);
+ made.g.position.set(x,0,z);
+ const c={kind,...made,zone:_zones[zoneName],target:null,pauseT:R(.5,3),
+  speed:kind==='rat'?R(1.1,1.7):R(.55,.95),phase:R(0,9),scared:0,heading:R(0,6.28)};
+ c.g.rotation.y=c.heading;critters.push(c);return c;}
+addCritter('rat','hall',-5.8,6);addCritter('rat','hall',5.9,-3);
+addCritter('rat','corridor',-2.3,-14);addCritter('rat','atrium',7,-38);
+addCritter('rat','atrium',-7,-28);addCritter('rat','range',5,-52);
+addCritter('rat','crypt',-7.8,-68);addCritter('rat','crypt',7.8,-77);
+addCritter('spider','hall',-6,-6.5);addCritter('spider','corridor',2.3,-20);
+addCritter('spider','atrium',-7,-42,true);addCritter('spider','range',-5,-47);
+addCritter('spider','crypt',8,-74,true);addCritter('spider','crypt',-8,-62);
+// one spider on a silk thread in the hall, lowering and climbing
+const threadSpider=(()=>{const made=makeSpider(false);
+ made.g.position.set(-3.4,2.6,1.5);made.g.rotation.x=Math.PI; // upside down
+ const lineGeo=new THREE.BufferGeometry().setFromPoints(
+  [new THREE.Vector3(0,0,0),new THREE.Vector3(0,1,0)]);
+ const line=new THREE.Line(lineGeo,new THREE.LineBasicMaterial(
+  {color:0xcfc4ae,transparent:true,opacity:.4}));
+ line.position.set(-3.4,2.6,1.5);line.userData.noMerge=true;scene.add(line);
+ return{...made,line};})();
+function scareCritters(){for(const c of critters){
+ if(c.g.position.distanceTo(rig.position)<11)c.scared=Math.max(c.scared,1.6);}}
+function updateCritters(dt,t){critterSndT-=dt;
+ const flash=flashLights.some(l=>l.intensity>4);
+ for(const c of critters){const p=c.g.position;
+  const dPlayer=Math.hypot(p.x-rig.position.x,p.z-rig.position.z);
+  if(dPlayer<2.3||(flash&&dPlayer<7))c.scared=Math.max(c.scared,1.4);
+  c.scared=Math.max(0,c.scared-dt);
+  if(c.pauseT>0&&c.scared<=0){c.pauseT-=dt;
+   // idle: rat sniffs (body pitch), spider sits still, legs settle
+   if(c.kind==='rat'){c.body.rotation.x=Math.sin(t*7+c.phase)*.07;
+    c.tail.rotation.y=Math.sin(t*2.2+c.phase)*.25;}
+   else c.legGroups.forEach((lg,i)=>lg.rotation.x*=.9);
+   if(c.pauseT<=0)c.target=critterTarget(c);
+   continue;}
+  if(!c.target||c.scared>0&&c.pauseT>0)c.target=critterTarget(c,rig.position);
+  if(c.scared>0&&Math.random()<dt*2)c.target=critterTarget(c,rig.position);
+  const dx=c.target.x-p.x,dz=c.target.z-p.z,dist=Math.hypot(dx,dz);
+  if(dist<.18){c.target=null;c.pauseT=c.scared>0?.05:R(.8,3.6);continue;}
+  const want=Math.atan2(-dx,-dz); // model head is -Z
+  let dh=want-c.heading;
+  while(dh>Math.PI)dh-=Math.PI*2;while(dh<-Math.PI)dh+=Math.PI*2;
+  c.heading+=THREE.MathUtils.clamp(dh,-dt*7,dt*7);
+  c.g.rotation.y=c.heading;
+  const sp=c.speed*(c.scared>0?2.1:1);
+  p.x+=-Math.sin(c.heading)*sp*dt;p.z+=-Math.cos(c.heading)*sp*dt;
+  p.x=THREE.MathUtils.clamp(p.x,c.zone[0],c.zone[1]);
+  p.z=THREE.MathUtils.clamp(p.z,c.zone[2],c.zone[3]);
+  c.phase+=dt*(c.kind==='rat'?16:20)*(c.scared>0?1.5:1);
+  if(c.kind==='rat'){ // scurry bob + tail wag
+   c.body.position.y=Math.abs(Math.sin(c.phase))*.022;
+   c.body.rotation.x=Math.sin(c.phase)*.06;
+   c.tail.rotation.y=Math.sin(c.phase*.7)*.4;
+   if(critterSndT<=0&&dPlayer<6&&AC){critterSndT=R(.4,1.4);
+    const s=spatial(p);
+    if(c.scared>0)tone(R(2400,3200),1800,.09,.028*s.vol,'sine',s.pan);
+    else noise(.12,2600,.02*s.vol,'bandpass',s.pan);}}
+  else{ // spider legs scuttle in alternating pairs
+   c.legGroups[0].rotation.x=Math.sin(c.phase)*.14;
+   c.legGroups[1].rotation.x=Math.sin(c.phase+Math.PI)*.14;
+   c.body.position.y=Math.abs(Math.sin(c.phase*2))*.008;
+   if(critterSndT<=0&&dPlayer<4&&AC){critterSndT=R(.5,1.6);
+    const s=spatial(p);noise(.16,3400,.014*s.vol,'bandpass',s.pan);}}}
+ // thread spider lowers, pauses, climbs back
+ const ts=threadSpider,cyc=(t*.045)%1;
+ const drop=cyc<.4?cyc/.4:cyc<.55?1:1-(cyc-.55)/.45;
+ const ease=drop*drop*(3-2*drop);
+ ts.g.position.y=3.9-ease*2.15;
+ ts.g.rotation.z=Math.sin(t*.8)*.12;
+ ts.line.position.y=ts.g.position.y;
+ ts.line.scale.y=4.6-ts.g.position.y;
+ ts.legGroups[0].rotation.x=Math.sin(t*6)*.1;
+ ts.legGroups[1].rotation.x=Math.sin(t*6+Math.PI)*.1;}
 
 // merge all static dressing into a handful of draw calls
 const mergedStatics=[];
@@ -2858,7 +3032,7 @@ const mergedStatics=[];
  list.forEach(o=>o.parent.remove(o));
  const merged=mergeMeshList(baked,scene);
  merged.forEach(m=>{m.receiveShadow=true;if(!m.material.isMeshBasicMaterial)mergedStatics.push(m);});}
-window.__game={scene,rig,renderer,enemies,targets,guns,player,doors,startGame,beginLevel,fire,spawnEnemy,spawnPoints,bursts,gunMeshes,flatGun,reload,mergedStatics,poseEnemy,makeInfected,roomLights,flashLights,dustMotes,sampleBufs,initRagdoll,
+window.__game={scene,rig,renderer,enemies,targets,guns,player,doors,critters,startGame,beginLevel,startAmbush,startCorridor,openDoor,update,fire,spawnEnemy,spawnPoints,bursts,gunMeshes,flatGun,reload,mergedStatics,poseEnemy,makeInfected,roomLights,flashLights,dustMotes,sampleBufs,initRagdoll,
  get state(){return state;},set state(v){state=v;},THREE};
 renderer.setAnimationLoop(update);
 if(new URLSearchParams(location.search).has('autostart')){$('ui').style.display='none';startGame();
