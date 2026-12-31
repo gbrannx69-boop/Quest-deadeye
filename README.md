@@ -1,11 +1,22 @@
-# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v1.1)
+# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v1.2)
 Level 1 only: gun calibration → move/fight through hall+corridor → defend atrium (3 waves) → target range (8 targets) → boss THE WARDEN (charging brute, glowing core weak point, spawns infected).
 Controls VR: dual pistols, trigger fire, flick wrist down to reload (grip fallback), left stick smooth move, right stick smooth turn, no vignette. Calibration: right stick pitch/yaw, shoot bullseye to lock.
 Flat test: WASD/QE, mouse drag aim, click/Space fire, R reload. ?autostart=level skips calibration.
 Single index.html (Three.js embedded). Needs top-level HTTPS (GitHub Pages) for VR.
 
-Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=1.1
+Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=1.2
 
+v1.2: more fog (density .016 -> .023, denser illuminated haze/glows);
+climb-out animations rebuilt — grip/struggle/heave/step-out with one
+hand planted gripping the edge, the other scrabbling and slipping,
+torso twist, hip weight shift, knee-up first, staged root motion with
+pauses and heaves, scrape/groan/dust at each heave, longer emerge;
+scenery stripped right back (far fewer crates/portraits/tables/chairs/
+debris/barrels/skulls/statues/bookshelves/candelabra/cobwebs); hall
+green glazed double doors moved to the side (x=1.9, light pool/shafts/
+spot/dust follow); realistic old decor from real CC0 Poly Haven models
+(gothic green armchair, gothic commode, ornate mirror — credits below)
+and CC0 Medieval Wood / Rough Pine Door textures on doors/barricade.
 v1.1: eye glow seated in the model's actual eye sockets (measured
 from the GLB; v1.0 sat on the cheeks); gunshot replaced with the
 louder front/echo 1911 takes layered with close-mic crack, low-mid
@@ -53,6 +64,18 @@ wainscot/skirting/coving, parquet and stone floors, ceilings, drapes, fireplace)
 - Zombie groans (6 samples): "Zombies Sound Pack" by artisticdude,
   CC0 1.0, OpenGameArt — https://opengameart.org/content/zombies-sound-pack
   Trimmed/mono-ised and embedded. Other sounds remain modelled.
+
+## Decor model credits (CC0, v1.2)
+Real models from Poly Haven, all CC0 (commercial use, no attribution
+required — https://polyhaven.com/license), geometry quantized and
+embedded, diffuse resized to 512px, normal to 256px:
+- Green Chair 01 (Kirill Sannikov) — https://polyhaven.com/a/GreenChair_01
+- Gothic Commode 01 (Kirill Sannikov) — https://polyhaven.com/a/GothicCommode_01
+- Ornate Mirror 01 (James Ray Cock) — https://polyhaven.com/a/ornate_mirror_01
+  (vertex-cluster decimated 14,246 -> 2,791 triangles for Quest perf)
+Textures (CC0, diffuse 512px, normal/roughness 256px):
+- Medieval Wood (Rob Tuytel) — https://polyhaven.com/a/medieval_wood
+- Rough Pine Door (Dimitrios Savva) — https://polyhaven.com/a/rough_pine_door
 
 ## Model credit (CC0)
 - "Realistic Zombie Man" by Mint — https://mint.gg/free-3d-models/realistic-zombie-man
