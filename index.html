@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DEADEYE MANOR — Quest VR Horror Shooter v0.3</title>
+<title>DEADEYE MANOR — Quest VR Horror Shooter v0.4</title>
 <script>/* self-update: fetch version.txt, reload once if newer */
-(function(){var CUR='0.3';try{fetch('version.txt?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(!t)return;var v=t.trim();var a=v.split('.').map(Number),b=CUR.split('.').map(Number);for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x>y){if(!sessionStorage.getItem('dm-upd-'+v)){sessionStorage.setItem('dm-upd-'+v,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString());}return;}if(x<y)return;}}).catch(function(){});}catch(e){}})();
+(function(){var CUR='0.4';try{fetch('version.txt?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(!t)return;var v=t.trim();var a=v.split('.').map(Number),b=CUR.split('.').map(Number);for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x>y){if(!sessionStorage.getItem('dm-upd-'+v)){sessionStorage.setItem('dm-upd-'+v,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString());}return;}if(x<y)return;}}).catch(function(){});}catch(e){}})();
 </script>
 <style>html,body{margin:0;height:100%;background:#050505;color:#e8e0d0;font-family:Georgia,serif;overflow:hidden}
 #ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#2a0f0f,#050505 70%);z-index:5;text-align:center;padding:20px}
@@ -11,7 +11,7 @@ button{background:#1a0505;color:#e8d8a8;border:2px solid #8a6a2a;padding:16px 42
 button:hover{background:#3a0a0a}.small{font-size:14px;color:#8a8070;max-width:640px;line-height:1.6}
 #err{color:#f88;max-width:700px;white-space:pre-wrap}
 canvas{display:block}</style></head><body>
-<div id="ui"><h1>DEADEYE MANOR</h1><div class="sub">LEVEL 1 · THE ENTRANCE HALL · v0.3</div>
+<div id="ui"><h1>DEADEYE MANOR</h1><div class="sub">LEVEL 1 · THE ENTRANCE HALL · v0.4</div>
 <button id="vr">ENTER VR</button><button id="flat">PLAY FLAT (TEST)</button>
 <p class="small">Dual pistols · Trigger fire · <b>Flick wrist down to reload</b> · Left stick move · Right stick turn<br>
 Calibrate your aim first, fight through the hall, hold the atrium, clear the target range, face what waits below.<br>
@@ -27,7 +27,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 </script>
 <script>
-const V='0.3', $=id=>document.getElementById(id);
+const V='0.4', $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
 renderer.xr.enabled=true;try{renderer.xr.setReferenceSpaceType('local-floor');}catch(e){}renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
@@ -436,90 +436,148 @@ const sScrape=pos=>{const s=spatial(pos);noise(.65,650,.34*s.vol,'bandpass',s.pa
 const sWarnGroan=pos=>{const s=spatial(pos);tone(R(62,92),40,R(.7,1.15),.22*s.vol,'sawtooth',s.pan);};
 const sCreak=pos=>{const s=spatial(pos);tone(R(180,260),90,.55,.12*s.vol,'triangle',s.pan);};
 
-// ---------- pistols (detailed, both hands) ----------
-const gunMetalTex=ctex(512,128,(g,w,h)=>{ // blued steel, scroll engraving, wear
- const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#4a5058');gr.addColorStop(.45,'#2c3138');
- gr.addColorStop(1,'#191d22');g.fillStyle=gr;g.fillRect(0,0,w,h);
- g.strokeStyle='rgba(196,168,110,.5)';g.lineWidth=1.6;
- for(let x=30;x<w-20;x+=64){g.beginPath();g.arc(x,h/2,17,0,Math.PI*1.6);g.stroke();
-  g.beginPath();g.arc(x+30,h/2,11,Math.PI,Math.PI*2.7);g.stroke();
-  g.beginPath();g.moveTo(x-18,h/2+20);g.quadraticCurveTo(x+14,h/2-26,x+46,h/2+18);g.stroke();}
- g.fillStyle='rgba(210,190,150,.55)';g.font='italic 21px Georgia';g.textAlign='center';
- g.fillText('DEADEYE  ·  .45',w/2,h/2+7);
- for(let i=0;i<130;i++){g.strokeStyle=`rgba(220,228,238,${R(.05,.3)})`;g.lineWidth=R(.5,1.3);
-  const x=Math.random()*w,y=Math.random()*h;g.beginPath();g.moveTo(x,y);
-  g.lineTo(x+R(-26,26),y+R(-4,4));g.stroke();}
- g.fillStyle='rgba(240,246,255,.16)';g.fillRect(0,0,w,5);g.fillRect(0,h-4,w,4);},1,1);
-const gripTex=ctex(256,256,(g,w,h)=>{ // checkered walnut
- g.fillStyle='#4a2c16';g.fillRect(0,0,w,h);
- for(let i=0;i<70;i++){g.strokeStyle=`rgba(${R(20,60)|0},${R(10,34)|0},6,${R(.3,.7)})`;
-  const y=Math.random()*h;g.beginPath();g.moveTo(0,y);
-  g.bezierCurveTo(w*.3,y+R(-6,6),w*.7,y+R(-6,6),w,y);g.stroke();}
- g.strokeStyle='rgba(12,6,2,.85)';g.lineWidth=3;
- for(let d=-h;d<w;d+=18){g.beginPath();g.moveTo(d,0);g.lineTo(d+h,h);g.stroke();
-  g.beginPath();g.moveTo(d+h,0);g.lineTo(d,h);g.stroke();}
- g.strokeStyle='rgba(190,140,90,.28)';g.lineWidth=1;
- for(let d=-h;d<w;d+=18){g.beginPath();g.moveTo(d+2,0);g.lineTo(d+h+2,h);g.stroke();}},1,1);
-const steelM=new THREE.MeshStandardMaterial({map:gunMetalTex,metalness:.88,roughness:.34});
-const steelPlain=new THREE.MeshStandardMaterial({color:0x33383f,metalness:.9,roughness:.3});
-const steelDark=new THREE.MeshStandardMaterial({color:0x1c1f24,metalness:.85,roughness:.42});
-const gripM=new THREE.MeshStandardMaterial({map:gripTex,bumpMap:gripTex,bumpScale:.5,roughness:.72});
+// ---------- pistols: M1911 profile (Gordon's reference), both hands ----------
+// Long flat slide, rear serrations only, spur hammer, short grip-safety tang,
+// double-diamond checkered walnut grips, lanyard loop. All blued/black steel
+// (no coloured accents); walnut grips are the only contrast. Muzzle point,
+// laser line and calibration aim are unchanged from v0.3.
+const slideMarkTex=ctex(1024,160,(g,w,h)=>{ // slide roll-markings, generic DEADEYE text
+ g.clearRect(0,0,w,h);g.fillStyle='rgba(205,212,220,.62)';g.textAlign='center';
+ g.font='600 44px Georgia';g.fillText('D E A D E Y E   A R M S   C O .',w*.62,h*.42);
+ g.font='34px Georgia';g.fillText('MANOR  ·  CAL .45',w*.62,h*.78);
+ g.font='30px Georgia';g.fillStyle='rgba(205,212,220,.5)';
+ g.fillText('PATENTED',w*.2,h*.42);g.fillText('1911',w*.2,h*.78);},1,1);
+const frameMarkTex=ctex(1024,96,(g,w,h)=>{
+ g.clearRect(0,0,w,h);g.fillStyle='rgba(205,212,220,.55)';g.textAlign='center';
+ g.font='600 46px Georgia';g.fillText('DEADEYE MANOR PROPERTY',w/2,h*.68);},1,1);
+const gripTex=ctex(256,512,(g,w,h)=>{ // double-diamond checkered walnut
+ const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#2a1709');
+ gr.addColorStop(.5,'#3f2510');gr.addColorStop(1,'#261507');
+ g.fillStyle=gr;g.fillRect(0,0,w,h);
+ for(let i=0;i<90;i++){g.strokeStyle=`rgba(${R(24,72)|0},${R(12,40)|0},8,${R(.25,.6)})`;
+  g.lineWidth=R(1,3);const x=Math.random()*w;g.beginPath();g.moveTo(x,0);
+  g.bezierCurveTo(x+R(-9,9),h*.33,x+R(-9,9),h*.66,x+R(-6,6),h);g.stroke();}
+ // checkering: fine diagonal cross-hatch
+ g.lineWidth=2.4;
+ for(let d=-h;d<w+h;d+=15){g.strokeStyle='rgba(14,7,2,.8)';
+  g.beginPath();g.moveTo(d,0);g.lineTo(d+h*.55,h);g.stroke();
+  g.beginPath();g.moveTo(d+h*.55,0);g.lineTo(d,h);g.stroke();
+  g.strokeStyle='rgba(205,150,95,.20)';
+  g.beginPath();g.moveTo(d+2,0);g.lineTo(d+h*.55+2,h);g.stroke();}
+ // smooth diamonds around the two grip screws (top + bottom)
+ for(const cy of[h*.16,h*.84]){g.beginPath();
+  g.moveTo(w/2,cy-h*.115);g.lineTo(w*.86,cy);g.lineTo(w/2,cy+h*.115);g.lineTo(w*.14,cy);
+  g.closePath();g.fillStyle='#35200e';g.fill();
+  g.strokeStyle='rgba(16,8,3,.85)';g.lineWidth=3;g.stroke();
+  for(let i=0;i<26;i++){g.strokeStyle=`rgba(${R(30,80)|0},${R(16,44)|0},8,${R(.3,.65)})`;
+   g.lineWidth=R(1,2.4);const x=w/2+R(-w*.26,w*.26);g.beginPath();
+   g.moveTo(x,cy-h*.08);g.lineTo(x+R(-5,5),cy+h*.08);g.stroke();}}},1,1);
+const steelSlide=new THREE.MeshStandardMaterial({color:0x1e2229,metalness:.55,roughness:.48});
+const steelFrame=new THREE.MeshStandardMaterial({color:0x191d23,metalness:.55,roughness:.52});
+const steelDark=new THREE.MeshStandardMaterial({color:0x101318,metalness:.5,roughness:.55});
+const steelWorn=new THREE.MeshStandardMaterial({color:0x3d434b,metalness:.6,roughness:.45});
+const gripM=new THREE.MeshStandardMaterial({map:gripTex,bumpMap:gripTex,bumpScale:.6,roughness:.82});
 const flashLight=new THREE.PointLight(0xffbb55,0,9,1.8);scene.add(flashLight);
 function makePistol(){const g=new THREE.Group();
  const gb=(w,h,d,mat,x,y,z,parent=g)=>box(w,h,d,mat,x,y,z,parent);
- // frame / dust cover / rails
- gb(.042,.05,.235,steelPlain,0,.005,-.085);
- gb(.036,.028,.2,steelDark,0,-.028,-.075);
- for(const sd of[-1,1])gb(.006,.014,.19,steelDark,sd*.023,.028,-.08);
- // slide group (cycles on fire + reload rack)
- const slide=new THREE.Group();slide.position.set(0,.052,-.085);g.add(slide);
- gb(.047,.052,.25,steelM,0,0,0,slide);
- gb(.04,.014,.24,steelDark,0,.031,0,slide);                       // top rib
- for(let i=0;i<6;i++){gb(.05,.04,.006,steelDark,0,-.002,.085+i*.011,slide);   // rear serrations
-  gb(.05,.036,.006,steelDark,0,-.004,-.095-i*.01,slide);}                    // front serrations
- gb(.008,.03,.075,steelDark,.0245,.006,-.015,slide);              // ejection port
- gb(.03,.026,.07,new THREE.MeshStandardMaterial({color:0x8a8f96,metalness:.9,roughness:.25}),
-   0,.004,-.015,slide);                                           // barrel hood in port
- gb(.012,.012,.03,steelDark,.026,.02,.03,slide);                  // extractor
- // barrel + muzzle crown + bore
- const barrel=cyl(.016,.045,steelPlain,0,.052,-.222,g);barrel.rotation.x=Math.PI/2;
- const crown=cyl(.019,.012,steelDark,0,.052,-.243,g);crown.rotation.x=Math.PI/2;
- const bore=cyl(.009,.014,M.black,0,.052,-.248,g);bore.rotation.x=Math.PI/2;
- cyl(.011,.02,steelDark,0,.012,-.205,g).rotation.x=Math.PI/2;    // recoil spring plug
- // sights (front post + dot, rear notch) — aligned with aim, unchanged calibration
- gb(.009,.032,.012,steelDark,0,.093,-.2);
- part(g,_unitSph,new THREE.MeshBasicMaterial({color:0xff5533}),0,.108,-.2,.005,.005,.005);
- for(const sd of[-1,1])gb(.014,.03,.04,steelDark,sd*.016,.09,.028);
- gb(.046,.012,.045,steelDark,0,.078,.028);
- // hammer (pivots), beavertail, safety, slide stop, mag release, pins
- const hammer=new THREE.Group();hammer.position.set(0,.045,.045);g.add(hammer);
- gb(.02,.055,.028,steelPlain,0,.018,.012,hammer);
- gb(.034,.016,.045,steelDark,0,.05,.028,hammer);
- for(let i=0;i<3;i++)gb(.036,.005,.006,steelPlain,0,.058,.014+i*.013,hammer);
- gb(.04,.02,.055,steelPlain,0,.012,.045).rotation.x=.35;          // beavertail
- gb(.01,.014,.07,steelDark,-.027,.032,.005).rotation.x=-.15;     // thumb safety
- gb(.008,.016,.055,steelDark,-.026,.012,-.045);                  // slide stop
- const magBtn=cyl(.011,.012,steelDark,-.027,-.018,.012,g);magBtn.rotation.z=Math.PI/2;
- for(const pz of[-.03,.03]){const pin=cyl(.006,.052,steelDark,0,-.005,pz,g);pin.rotation.z=Math.PI/2;}
- // trigger guard + trigger (pivots)
- const guard=new THREE.Mesh(new THREE.TorusGeometry(.037,.0075,7,16,Math.PI),steelPlain);
- guard.position.set(0,-.045,-.028);guard.rotation.z=Math.PI;guard.rotation.y=Math.PI/2;g.add(guard);
- gb(.014,.05,.014,steelPlain,0,-.035,-.062).rotation.x=.25;
- const trigger=new THREE.Group();trigger.position.set(0,-.022,-.018);g.add(trigger);
- gb(.011,.05,.014,steelDark,0,-.026,.004,trigger).rotation.x=.3;
- // grip: angled frame, checkered panels, medallions, screws, backstrap
- const grip=new THREE.Group();grip.position.set(0,-.035,.018);grip.rotation.x=.24;g.add(grip);
- gb(.04,.155,.062,steelPlain,0,-.07,0,grip);
- for(const sd of[-1,1]){const panel=gb(.009,.14,.056,gripM,sd*.0235,-.07,0,grip);
-  const med=cyl(.014,.006,M.brass,sd*.029,-.045,0,grip);med.rotation.z=Math.PI/2;
-  for(const sy of[-.025,-.115]){const scr=cyl(.006,.006,steelDark,sd*.029,sy,.012,grip);
-   scr.rotation.z=Math.PI/2;}}
- gb(.038,.15,.012,steelDark,0,-.07,.033,grip);                    // backstrap
- for(let i=0;i<5;i++)gb(.04,.006,.008,steelPlain,0,-.025-i*.026,-.033,grip); // front strap ribs
- // magazine (drops / seats on reload)
- const mag=new THREE.Group();mag.position.set(0,-.155,.005);grip.add(mag);
- gb(.034,.07,.05,steelDark,0,-.02,0,mag);
- gb(.046,.018,.066,steelPlain,0,-.062,0,mag);                     // baseplate
+ // extruded side profile: points are [forward, up], forward = -z (toward muzzle)
+ function prof(pts,width,mat,parent=g,cx=0,hole=null,uvBox=null){
+  const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++)sh.lineTo(pts[i][0],pts[i][1]);
+  sh.closePath();
+  if(hole){const p=new THREE.Path();p.moveTo(hole[0][0],hole[0][1]);
+   for(let i=1;i<hole.length;i++)p.lineTo(hole[i][0],hole[i][1]);
+   p.closePath();sh.holes.push(p);}
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:Math.max(.002,width-.003),
+   bevelEnabled:true,bevelThickness:.0015,bevelSize:.0015,bevelSegments:1,steps:1});
+  if(uvBox){const pa=geo.attributes.position,ua=geo.attributes.uv;
+   for(let i=0;i<pa.count;i++)ua.setXY(i,(pa.getX(i)-uvBox[0])/uvBox[2],(pa.getY(i)-uvBox[1])/uvBox[3]);}
+  const m=new THREE.Mesh(geo,mat);m.rotation.y=Math.PI/2;
+  m.position.x=cx-width/2;parent.add(m);return m;}
+ function markPlate(tex,w2,h2,x,y,z,side){ // roll-marking decal, readable from its side
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w2,h2),
+   new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:.8,
+    polygonOffset:true,polygonOffsetFactor:-2}));
+  m.position.set(x,y,z);m.rotation.y=side*Math.PI/2;m.userData.noMerge=true;g.add(m);return m;}
+ // ---- frame + dust cover (stepped lower front, as reference) ----
+ prof([[-.07,.028],[.2,.028],[.212,.016],[.21,-.001],[.195,-.006],[.055,-.009],
+       [.03,-.016],[-.012,-.019],[-.03,-.026],[-.052,-.014],[-.068,-.002],[-.074,.014]],
+      .032,steelFrame);
+ gb(.034,.007,.26,steelDark,0,.0295,-.062);                       // frame rails under slide
+ // recoil spring plug + guide rod, below barrel at dust-cover front
+ cyl(.0095,.016,steelDark,0,.007,-.208,g).rotation.x=Math.PI/2;
+ cyl(.004,.01,steelWorn,0,.007,-.217,g).rotation.x=Math.PI/2;
+ // ---- slide group (cycles on fire + reload rack) ----
+ const slide=new THREE.Group();slide.position.set(0,0,0);g.add(slide);
+ prof([[-.076,.031],[.246,.031],[.256,.038],[.257,.062],[.25,.074],[.22,.076],
+       [-.06,.077],[-.074,.07]],.036,steelSlide,slide);
+ const rib=part(slide,_unitCyl,steelSlide,0,.0745,-.088,.0175,.315,.0065); // rounded top
+ rib.rotation.x=Math.PI/2;
+ // rear serrations only (original M1911 has no front serrations)
+ for(let i=0;i<9;i++)for(const sd of[-1,1])
+  gb(.003,.038,.0026,steelDark,sd*.0185,.052,.034+i*.0042,slide);
+ // ejection port (right side) with barrel hood showing
+ gb(.004,.026,.072,steelDark,.018,.056,-.018,slide);
+ gb(.003,.02,.06,steelWorn,.0195,.054,-.018,slide);
+ gb(.01,.01,.026,steelDark,.019,.068,.026,slide);                 // extractor
+ gb(.03,.042,.004,steelDark,0,.052,.077,slide);                   // firing-pin plate
+ const pin=cyl(.004,.006,steelWorn,0,.052,.08,slide);pin.rotation.x=Math.PI/2;
+ // barrel bushing, muzzle crown, bore (muzzle z unchanged)
+ cyl(.0145,.014,steelFrame,0,.052,-.254,slide).rotation.x=Math.PI/2;
+ cyl(.011,.006,steelWorn,0,.052,-.26,slide).rotation.x=Math.PI/2;
+ cyl(.0062,.008,M.black,0,.052,-.262,slide).rotation.x=Math.PI/2;
+ // small fixed sights (tiny front blade, low rear notch)
+ gb(.004,.013,.008,steelDark,0,.083,-.238,slide);
+ for(const sd of[-1,1])gb(.011,.008,.016,steelDark,sd*.0105,.0795,.06,slide);
+ gb(.032,.005,.018,steelDark,0,.0765,.06,slide);
+ // roll-markings both slide sides + frame property mark (left, as reference)
+ markPlate(slideMarkTex,.2,.031,-.0204,.052,-.1,-1);
+ markPlate(slideMarkTex,.2,.031,.0204,.052,-.1,1);
+ markPlate(frameMarkTex,.13,.012,-.0184,.012,-.115,-1);
+ // ---- hammer: long spur, checkered (pivots, cocks on cycle) ----
+ const hammer=new THREE.Group();hammer.position.set(0,.034,.066);g.add(hammer);
+ prof([[.013,-.016],[.015,.014],[.004,.03],[-.018,.042],[-.04,.038],[-.038,.026],
+       [-.014,.014],[-.011,-.014]],.016,steelFrame,hammer);
+ for(let i=0;i<4;i++)gb(.018,.003,.003,steelDark,0,.038-i*.0016,.022+i*.005,hammer);
+ // grip safety with short tang (original pattern, not extended beavertail)
+ prof([[.004,.02],[-.026,.016],[-.042,.006],[-.04,-.004],[-.018,-.008],[.002,-.002]],
+      .02,steelFrame).position.y=.004;
+ // ---- left-side controls: slide stop, thumb safety, mag release, pins ----
+ gb(.006,.013,.078,steelFrame,-.019,.013,-.002);                  // slide-stop paddle
+ cyl(.005,.042,steelDark,0,.013,.028,g).rotation.z=Math.PI/2;     // slide-stop pin
+ gb(.006,.011,.04,steelFrame,-.019,.02,.052).rotation.x=.18;      // thumb safety
+ const magBtn=cyl(.009,.01,steelDark,-.019,-.02,.016,g);magBtn.rotation.z=Math.PI/2;
+ for(let i=0;i<3;i++)gb(.003,.016,.002,steelFrame,-.0245,-.02,.01+i*.006); // mag-button checkering
+ for(const pz of[-.038,.042])cyl(.0045,.036,steelDark,0,-.006,pz,g).rotation.z=Math.PI/2;
+ // ---- trigger guard (rounded front, big opening) + long curved trigger ----
+ prof([[.078,-.012],[.086,-.032],[.078,-.056],[.052,-.073],[.008,-.078],[-.026,-.07],
+       [-.038,-.046],[-.03,-.02]],.011,steelFrame,g,0,
+      [[.064,-.024],[.07,-.04],[.06,-.056],[.04,-.064],[.002,-.065],[-.018,-.058],
+       [-.024,-.04],[-.016,-.026]]);
+ const trigger=new THREE.Group();trigger.position.set(0,-.016,-.024);g.add(trigger);
+ prof([[.008,.004],[.01,-.02],[.004,-.042],[-.004,-.052],[-.011,-.046],[-.008,-.02],
+       [-.006,.002]],.008,steelDark,trigger);
+ // ---- grip: raked frame, double-diamond walnut panels, screws ----
+ const grip=new THREE.Group();grip.position.set(0,-.026,.02);grip.rotation.x=-.30;g.add(grip);
+ prof([[.034,.012],[.032,-.11],[.027,-.128],[-.023,-.13],[-.032,-.1],[-.034,-.02],[-.03,.012]],
+      .03,steelFrame,grip);
+ for(const sd of[-1,1]){
+  prof([[.028,-.004],[.026,-.104],[.021,-.12],[-.019,-.121],[-.027,-.095],[-.028,-.016],
+        [-.024,-.002]],.007,gripM,grip,sd*.0185,null,[-.028,-.121,.056,.119]);
+  for(const sy of[-.026,-.1]){ // screws seated in the smooth diamonds
+   const scr=cyl(.006,.005,steelWorn,sd*.0225,sy,-.001,grip);scr.rotation.z=Math.PI/2;
+   gb(.002,.0022,.009,steelDark,sd*.0252,sy,-.001,grip);}}
+ gb(.026,.118,.007,steelDark,0,-.062,.0295,grip);                 // flat mainspring housing
+ for(let i=0;i<6;i++)gb(.0025,.1,.003,steelFrame,-.01+i*.004,-.062,.0335,grip);
+ gb(.026,.11,.006,steelFrame,0,-.06,-.0295,grip);                 // front strap
+ // lanyard loop under the rear of the grip (as reference)
+ const loop=new THREE.Mesh(new THREE.TorusGeometry(.011,.0026,7,18),steelDark);
+ loop.position.set(0,-.142,.024);loop.rotation.y=Math.PI/2;grip.add(loop);
+ gb(.01,.012,.008,steelDark,0,-.13,.024,grip);
+ // magazine (drops / seats on reload), thin flush baseplate
+ const mag=new THREE.Group();mag.position.set(0,-.128,.001);grip.add(mag);
+ gb(.025,.05,.04,steelDark,0,.012,0,mag);
+ gb(.032,.007,.05,steelFrame,0,-.016,0,mag);                      // baseplate
  // muzzle flash: cone + core + star planes
  const flash=new THREE.Group();flash.position.set(0,.052,-.27);g.add(flash);
  const fcone=new THREE.Mesh(new THREE.ConeGeometry(.085,.34,8),
