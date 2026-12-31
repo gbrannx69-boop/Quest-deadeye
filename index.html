@@ -1936,6 +1936,116 @@ scene.fog.density=.0135;
 RM.jacquard.side=THREE.DoubleSide;
 scene.traverse(o=>{if(o.isHemisphereLight)o.intensity=.68;});
 
+
+// ---------- v0.9 mood: derelict hall + grand staircase (Gordon refs) ----------
+// Green light through glazed French doors, long pane shadows, staircase
+// with balustrade, arched gothic window, corridor arches, patterned tile,
+// panel mouldings, radiators, cobwebs, debris. Statics merge below;
+// only the glow planes/webs and one green light add draw calls.
+{scene.fog.color.set(0x04100a);scene.fog.density=.0145;
+ scene.traverse(o=>{if(o.isHemisphereLight){o.color.set(0x3d5a4a);o.intensity=.62;}});
+ // glazed French-door panes on the hall divider door (moves with it)
+ const greenPaneTex=ctex(128,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);
+  gr.addColorStop(0,'#c8ffd8');gr.addColorStop(.5,'#7fd89a');gr.addColorStop(1,'#2e6b44');
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+  for(let i=0;i<70;i++){g.fillStyle=`rgba(16,52,30,${R(.15,.5)})`;g.beginPath();
+   g.ellipse(Math.random()*w,Math.random()*h,R(6,26),R(10,42),R(0,3),0,7);g.fill();} // foliage
+  for(let i=0;i<26;i++){g.fillStyle=`rgba(230,255,238,${R(.1,.4)})`;
+   g.fillRect(Math.random()*w,Math.random()*h,R(2,7),R(8,30));}},1,1);
+ const greenPaneM=new THREE.MeshBasicMaterial({map:greenPaneTex});
+ const door0=doors[0].mesh;
+ for(const sd of[-1,1]){const pane=new THREE.Mesh(new THREE.PlaneGeometry(.92,2.55),greenPaneM);
+  pane.position.set(sd*.56,.28,.09);pane.userData.noMerge=true;door0.add(pane);
+  for(const bx of[-.31,0,.31])box(.045,2.55,.04,RM.trim,sd*.56+bx,.28,.1,door0);
+  for(const by of[-.85,-.28,.28,.85])box(.92,.045,.04,RM.trim,sd*.56,.28+by,.1,door0);
+  box(1.02,.12,.05,RM.trim,sd*.56,1.62,.1,door0);box(1.02,.5,.05,RM.cabinet,sd*.56,-1.32,.09,door0);}
+ box(.09,3.4,.06,RM.trim,0,0,.1,door0);
+ const greenGlow=new THREE.PointLight(0x63e68e,13,16,1.7);
+ greenGlow.position.set(0,2.1,-6.9);scene.add(greenGlow);
+ // long windowpane light pool + shadows across the hall floor
+ const poolTex=ctex(256,512,(g,w,h)=>{g.clearRect(0,0,w,h);
+  for(let row=0;row<5;row++){const y0=row*h/5,hh=h/5;
+   for(let col=0;col<4;col++){const x0=col*w/4,ww=w/4;
+    const fade=1-row/5.5,gr=g.createLinearGradient(0,y0,0,y0+hh);
+    gr.addColorStop(0,`rgba(150,255,185,${.85*fade})`);
+    gr.addColorStop(1,`rgba(70,200,120,${.35*fade})`);
+    g.fillStyle=gr;g.fillRect(x0+7,y0+6,ww-14,hh-12);}}},1,1);
+ const longPool=new THREE.Mesh(new THREE.PlaneGeometry(3.7,10.5),
+  new THREE.MeshBasicMaterial({map:poolTex,transparent:true,opacity:.5,
+   blending:THREE.AdditiveBlending,depthWrite:false}));
+ longPool.rotation.x=-Math.PI/2;longPool.position.set(0,.035,-2.9);
+ longPool.userData.noMerge=true;scene.add(longPool);
+ for(const sd of[-1,1]){const shaft=new THREE.Mesh(new THREE.PlaneGeometry(1.05,7.5),
+   new THREE.MeshBasicMaterial({color:0x63e68e,transparent:true,opacity:.07,
+    blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  shaft.position.set(sd*.56,1.35,-4.6);shaft.rotation.x=-1.18;
+  shaft.userData.noMerge=true;scene.add(shaft);}
+ // grand staircase along the hall left wall, rising to a landing
+ const stairM=RM.cabinet,stepM=RM.floorwood;
+ for(let i=0;i<12;i++){const y=.105+i*.21,z=1.35+i*.46;
+  box(1.28,.21,.5,stepM,-6.15,y,z); // tread
+  box(.07,.16,.44,RM.trim,-5.52,y+.02,z);} // nosing trim
+ box(1.28,2.52,1.5,stairM,-6.15,1.26,7.35); // landing block
+ box(1.4,.12,1.62,stepM,-6.15,2.58,7.35);
+ const rail=box(.09,.09,6.1,RM.trim,-5.48,2.15,4.15);rail.rotation.x=.43; // handrail
+ for(let i=0;i<12;i++){const y=.21+i*.21,z=1.35+i*.46;
+  cyl(.035,.85,RM.trim,-5.48,y+.42,z);
+  part(scene,_unitSph,RM.trim,-5.48,y+.72,z,.055,.07,.055);} // balusters
+ for(const [ny,nz] of [[.55,1.05],[3.1,6.85],[3.1,7.95]]){
+  box(.17,1.1,.17,stairM,-5.48,ny,nz);
+  part(scene,_unitSph,RM.trim,-5.48,ny+.62,nz,.11,.11,.11);} // newels + finials
+ box(.08,.08,1.5,RM.trim,-5.48,3.62,7.4); // landing rail
+ for(let i=0;i<4;i++)cyl(.035,.95,RM.trim,-5.48,3.1,6.85+i*.36);
+ const stringer=box(.06,.5,6.0,stairM,-5.5,.95,4.1);stringer.rotation.x=.43;
+ colliders.push({minX:-6.85,maxX:-5.45,minZ:.9,maxZ:8.1});
+ // arched gothic window above the staircase, green-blue glow
+ const archShape=new THREE.Shape();
+ archShape.moveTo(-.62,-1.25);archShape.lineTo(-.62,.55);
+ archShape.quadraticCurveTo(-.62,1.15,0,1.45);
+ archShape.quadraticCurveTo(.62,1.15,.62,.55);archShape.lineTo(.62,-1.25);archShape.closePath();
+ const archPane=new THREE.Mesh(new THREE.ShapeGeometry(archShape),
+  new THREE.MeshBasicMaterial({map:greenPaneTex,color:0xbfe8cc}));
+ archPane.position.set(-6.79,2.95,3.9);archPane.rotation.y=Math.PI/2;scene.add(archPane);
+ for(const bz of[-.31,0,.31])box(.05,2.5,.05,RM.trim,-6.76,2.85,3.9+bz);
+ for(const by of[-.6,.1,.8])box(.05,.05,1.24,RM.trim,-6.76,2.95+by,3.9);
+ const archTrim=new THREE.Mesh(new THREE.TorusGeometry(.68,.06,6,18,Math.PI),RM.coving);
+ archTrim.position.set(-6.76,3.62,3.9);archTrim.rotation.y=Math.PI/2;scene.add(archTrim);
+ // corridor: patterned tile floor, arch ribs, panel mouldings
+ const tileTex=ctex(256,256,(g,w,h)=>{const n=4,ts=w/n;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+   g.fillStyle=(x+y)%2?'#3a3f42':'#8b8d84';g.fillRect(x*ts,y*ts,ts,ts);
+   g.fillStyle=(x+y)%2?'#565b52':'#6d6a5c';
+   g.beginPath();g.moveTo(x*ts+ts/2,y*ts+8);g.lineTo(x*ts+ts-8,y*ts+ts/2);
+   g.lineTo(x*ts+ts/2,y*ts+ts-8);g.lineTo(x*ts+8,y*ts+ts/2);g.closePath();g.fill();
+   for(let i=0;i<26;i++){g.fillStyle=`rgba(20,18,14,${R(.1,.45)})`;
+    g.fillRect(x*ts+Math.random()*ts,y*ts+Math.random()*ts,R(2,9),R(2,7));}}
+  g.strokeStyle='#23211c';g.lineWidth=3;
+  for(let i=0;i<=n;i++){g.beginPath();g.moveTo(i*ts,0);g.lineTo(i*ts,h);g.stroke();
+   g.beginPath();g.moveTo(0,i*ts);g.lineTo(w,i*ts);g.stroke();}},3,8);
+ const tile=new THREE.Mesh(new THREE.PlaneGeometry(6.4,16),
+  new THREE.MeshStandardMaterial({map:tileTex,roughness:.55}));
+ tile.rotation.x=-Math.PI/2;tile.position.set(0,.012,-16);tile.receiveShadow=true;scene.add(tile);
+ for(const z of[-11,-15,-19,-22.5]){
+  const rib=new THREE.Mesh(new THREE.TorusGeometry(2.92,.1,6,22,Math.PI),RM.coving);
+  rib.position.set(0,1.62,z);scene.add(rib);
+  for(const sd of[-1,1]){box(.34,1.7,.34,RM.coving,sd*2.95,.85,z);
+   box(.46,.18,.46,RM.trim,sd*2.95,1.72,z);box(.46,.22,.46,RM.trim,sd*2.95,.11,z);}}
+ for(const sd of[-1,1])for(const z of[-10.2,-13.4,-16.6,-19.8,-22.6]){
+  const x=sd*3.0; // wainscot panel moulding frames
+  box(.05,.06,2.2,RM.trim,x,1.02,z);box(.05,.06,2.2,RM.trim,x,.22,z);
+  box(.05,.86,.06,RM.trim,x,.62,z-1.1);box(.05,.86,.06,RM.trim,x,.62,z+1.1);}
+ // column radiators under hall windows
+ function radiator(x,z){for(let i=0;i<9;i++)cyl(.055,.78,M.iron,x,.52,z-.64+i*.16);
+  for(const y of[.16,.88]){const pipe=cyl(.04,1.45,M.iron,x,y,z);pipe.rotation.x=Math.PI/2;}
+  const valve=cyl(.03,.3,M.brass,x,.16,z+.85);valve.rotation.x=Math.PI/2;}
+ radiator(-6.55,-4.5);radiator(6.55,4.6);radiator(-2.85,-20.5);
+ // extra cobwebs + debris in the green light
+ cobweb(-5.5,3.4,1.0,Math.PI/3,1.6);cobweb(-6.7,4.4,7.9,Math.PI/4,1.9);
+ cobweb(1.35,3.55,-7.8,-Math.PI/3,1.3);cobweb(-1.35,3.55,-7.8,Math.PI/3,1.3);
+ cobweb(-2.9,4.3,-15,Math.PI/4,1.4);cobweb(2.9,4.3,-19,-Math.PI*3/4,1.4);
+ debris(-1.8,-5.5,9);debris(1.9,-1.5,7);debris(-4.9,2.2,8);debris(0,-13,6);
+}
+
 // merge all static dressing into a handful of draw calls
 const mergedStatics=[];
 {const dynamicRoots=new Set([rig,...chandeliers,...pickups.map(p=>p.g),
