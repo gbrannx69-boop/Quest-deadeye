@@ -1,11 +1,26 @@
-# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v0.9)
+# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v1.0)
 Level 1 only: gun calibration → move/fight through hall+corridor → defend atrium (3 waves) → target range (8 targets) → boss THE WARDEN (charging brute, glowing core weak point, spawns infected).
 Controls VR: dual pistols, trigger fire, flick wrist down to reload (grip fallback), left stick smooth move, right stick smooth turn, no vignette. Calibration: right stick pitch/yaw, shoot bullseye to lock.
 Flat test: WASD/QE, mouse drag aim, click/Space fire, R reload. ?autostart=level skips calibration.
 Single index.html (Three.js embedded). Needs top-level HTTPS (GitHub Pages) for VR.
 
-Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=0.9
+Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=1.0
 
+v1.0: ragdoll deaths (spring-damper joints, topple with floor bounce,
+limbs flop and settle); lighting only from room lights (candles,
+chandeliers, fireplace, moon windows, green glazed doors — player
+torch removed) with flicker, illuminated fog/haze, light glows and
+drifting dusty air; muzzle flash lights the room (one light per gun);
+real sound samples (1911 gunshots/reload, zombie groans — credits
+below) with modelled fallback; smoother animation (pose smoothing,
+velocity-based movement); legless crawler zombies trailing entrails;
+randomised head tilt direction/amount per zombie; Poly Haven CC0
+roughness maps added to room materials; upgraded props (panelled
+doors, fireplace surround/grate, staircase runner, battened crates,
+barricade planks/sandbags, altar dressing, detailed tables/chairs);
+best feasible shadows (4 room-light shadow spots, PCF-soft, door spot
+2048px, others 1024px, contact blob shadows under zombies); pistols
+scaled to ~50% (realistic hand size, muzzle/laser recalibrated).
 v0.9: planted feet (foot targets + 2-bone IK, gait driven by measured
 ground speed, heel-strike/toe-off, idle settle, smooth turning); four
 zombie types from the same CC0 model (classic, bulky olive groundskeeper,
@@ -21,6 +36,16 @@ game skeleton, shootable/severable limbs kept); full rooms redo with real CC0
 photo textures and haunted-house shading (aged wallpaper, peeling paint, wood
 wainscot/skirting/coving, parquet and stone floors, ceilings, drapes, fireplace).
 
+## Sound credits
+- 1911 pistol gunshots (2 takes), magazine out and slide rack:
+  recorded by Still North Media, public domain via DailySounds
+  (https://dailysounds.org/sounds/20137 and related 1911 recordings;
+  source collection: Free Firearm Sound Library, archive.org).
+  Trimmed/mono-ised and embedded.
+- Zombie groans (6 samples): "Zombies Sound Pack" by artisticdude,
+  CC0 1.0, OpenGameArt — https://opengameart.org/content/zombies-sound-pack
+  Trimmed/mono-ised and embedded. Other sounds remain modelled.
+
 ## Model credit (CC0)
 - "Realistic Zombie Man" by Mint — https://mint.gg/free-3d-models/realistic-zombie-man
   CC0 1.0 Universal (commercial use allowed, no attribution required).
@@ -30,6 +55,7 @@ wainscot/skirting/coving, parquet and stone floors, ceilings, drapes, fireplace)
 Photo textures from Poly Haven, all licensed CC0 (public domain; commercial
 use allowed, no attribution required — https://polyhaven.com/license).
 Downloaded 1K diffuse/normal maps, resized and embedded as data URIs.
+v1.0 added the matching CC0 roughness maps (512px) for all ten room materials.
 Rooms (v0.8):
 - Decrepit Wallpaper (Rob Tuytel) — https://polyhaven.com/a/decrepit_wallpaper
 - Peeling Painted Wall (Dimitrios Savva) — https://polyhaven.com/a/peeling_painted_wall
