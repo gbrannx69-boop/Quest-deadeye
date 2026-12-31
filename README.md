@@ -1,4 +1,4 @@
-# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v2.0)
+# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v2.1)
 One room, COD Zombies style: gun calibration, then hold the manor room
 against 10 waves of zombies tearing through six boarded entries
 (north/south double doors, west/east moon windows, west/east side
@@ -22,8 +22,23 @@ hold F to repair. ?autostart=level skips calibration.
 Single index.html (Three.js embedded). Needs top-level HTTPS
 (GitHub Pages) for VR.
 
-Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=2.0
+Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=2.1
 
+v2.1: ribcage zombie gets a drawn ribcage texture (pale rib arcs,
+near-black gaps, sternum/spine) and drawn limb bones/skull painted
+onto the model atlas by vertex UV, on top of the carved geometry;
+jackets and hair mixed up — ten jacket/trouser/skin/hair palettes
+assigned randomly per zombie (showcase types fixed and visibly
+different, boss in oxblood); level much darker (exposure 1.45->1.22,
+hemisphere/room lights cut) with thicker atmosphere catching the
+light (fog .008->.02, four haze layers, bigger light glows, more/
+brighter dust motes, stronger moon shafts/pools); better old wood —
+all props switched to the CC0 Medieval Wood / Rough Pine Door photo
+textures (diffuse+normal+roughness, aged tints) plus upgraded object
+models (beam corbels/straps, bookshelf cornice/plinth/pilasters,
+table shelf/drawer, barrel staves, clock hood, candelabra drip
+pans); rats and spiders smaller (rat .72->.52, spider .95/.62->
+.68/.44, showcase critters scaled down too).
 v2.0: major redesign (Gordon) — outside/graveyard, large spiders and
 acid-spitting zombies scrapped; one boarded-up room, 10 waves
 (6,8,10,12,15,18,21,25,29,34) then the Warden; hold-A board repair
