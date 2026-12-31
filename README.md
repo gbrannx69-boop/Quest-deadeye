@@ -1,11 +1,25 @@
-# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v1.5)
-Level 1 is outside in the graveyard: gun calibration at the gates → explore → zombies climb from graves (area 1) → iron gate auto-opens → crypts/mausoleums (area 2) → gate → manor front (area 3) → big doors auto-open (bell tolls) into Level 2, the existing interior: explore hall → ambush → corridor → defend atrium (3 waves) → target range (8 targets) → boss THE WARDEN (swinging/lunging/roaring brute, glowing core weak point, spawns infected).
-Controls VR: dual pistols, trigger fire, flick wrist down to reload (grip fallback), left stick smooth move, right stick smooth turn, no vignette. Calibration: right stick pitch/yaw, shoot bullseye to lock.
-Flat test: WASD/QE, mouse drag aim, click/Space fire, R reload. ?autostart=level skips calibration.
+# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v1.6)
+Level 1 is one long, wide graveyard (no separate gated areas): gun calibration at the entrance → explore → zombie waves climb from graves / step from mausoleums as you advance → manor front → press A at the big doors (bell tolls) into Level 2, the existing interior: explore hall → ambush → corridor → defend atrium (3 waves) → target range (8 targets) → boss THE WARDEN (swinging/lunging/roaring brute, glowing core weak point, spawns infected). Giant poison-spitting spiders (max 2 per graveyard stretch), bone-stripped zombies and fat acid-vomiting zombies join the horde.
+Controls VR: dual pistols, trigger fire, point gun down + B/Y to reload (flick/grip fallbacks), A opens doors when the way is clear, left stick smooth move, right stick smooth turn, no vignette. Calibration: right stick pitch/yaw, shoot bullseye to lock.
+Flat test: WASD/QE, mouse drag aim, click/Space fire, R reload, F opens doors. ?autostart=level skips calibration.
 Single index.html (Three.js embedded). Needs top-level HTTPS (GitHub Pages) for VR.
 
-Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=1.5
+Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=1.6
 
+v1.6: graveyard much longer and wider (one continuous area, divider
+gates removed) with fog covering the distance; hi-res CC0 clear
+night-sky dome (Qwantani Moon Noon Pure Sky, Poly Haven) with clouds
+flowing gently past the bright moon; large bare black trees with
+perched ravens; ambient rats/spiders black, smaller and hairy;
+zombies partially stripped back to the bone (exposed ribs/spine/
+skull/limb bones); naked fat zombies that vomit acid projectiles;
+random giant hairy spiders (eight animated legs, fangs, eight eyes,
+max 2 per graveyard stretch) that rear up and spit poison; doors no
+longer auto-open — press A to open them once the area is cleared
+(prompt shown, locked prompt otherwise); reload by pointing the gun
+down and pressing B/Y (flick/grip retained as fallbacks); moon shadow
+frustum follows the player at tighter range plus stronger contact
+shadows for better zombie shadows.
 v1.5: first level restructured outside — three graveyard areas
 (gates/graveyard, crypts/path, manor front) leading up to the scary
 manor facade with belfry + bell, spires/turrets, big double doors,
@@ -86,6 +100,12 @@ v0.8: undead rebuilt from a real free CC0 zombie model (auto-skinned onto the
 game skeleton, shootable/severable limbs kept); full rooms redo with real CC0
 photo textures and haunted-house shading (aged wallpaper, peeling paint, wood
 wainscot/skirting/coving, parquet and stone floors, ceilings, drapes, fireplace).
+
+## Sky credit (CC0, v1.6)
+- "Qwantani Moon Noon (Pure Sky)" by Greg Zaal (photography) and
+  Jarod Guest (processing), Poly Haven — https://polyhaven.com/a/qwantani_moon_noon_puresky
+  CC0 (commercial use, no attribution required). Tonemapped JPG
+  resized to 4096x2048, brightened slightly, embedded as sky dome.
 
 ## Sound credits
 - 1911 pistol gunshots, magazine out and slide rack: recorded by
