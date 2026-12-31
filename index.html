@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DEADEYE MANOR — Quest VR Horror Shooter v1.7</title>
+<title>DEADEYE MANOR — Quest VR Horror Shooter v1.8</title>
 <script>/* self-update: fetch version.txt, reload once if newer */
-(function(){var CUR='1.7';try{fetch('version.txt?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(!t)return;var v=t.trim();var a=v.split('.').map(Number),b=CUR.split('.').map(Number);for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x>y){if(!sessionStorage.getItem('dm-upd-'+v)){sessionStorage.setItem('dm-upd-'+v,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString());}return;}if(x<y)return;}}).catch(function(){});}catch(e){}})();
+(function(){var CUR='1.8';try{fetch('version.txt?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(!t)return;var v=t.trim();var a=v.split('.').map(Number),b=CUR.split('.').map(Number);for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x>y){if(!sessionStorage.getItem('dm-upd-'+v)){sessionStorage.setItem('dm-upd-'+v,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString());}return;}if(x<y)return;}}).catch(function(){});}catch(e){}})();
 </script>
 <style>html,body{margin:0;height:100%;background:#050505;color:#e8e0d0;font-family:Georgia,serif;overflow:hidden}
 #ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#2a0f0f,#050505 70%);z-index:5;text-align:center;padding:20px}
@@ -11,7 +11,7 @@ button{background:#1a0505;color:#e8d8a8;border:2px solid #8a6a2a;padding:16px 42
 button:hover{background:#3a0a0a}.small{font-size:14px;color:#8a8070;max-width:640px;line-height:1.6}
 #err{color:#f88;max-width:700px;white-space:pre-wrap}
 canvas{display:block}</style></head><body>
-<div id="ui"><h1>DEADEYE MANOR</h1><div class="sub">LEVEL 1 · THE GRAVEYARD · v1.7</div>
+<div id="ui"><h1>DEADEYE MANOR</h1><div class="sub">LEVEL 1 · THE GRAVEYARD · v1.8</div>
 <button id="vr">ENTER VR</button><button id="flat">PLAY FLAT (TEST)</button>
 <p class="small">Dual pistols · Trigger fire · <b>Point gun down + B to reload</b> · <b>A opens doors</b> · Left stick move · Right stick turn<br>
 Calibrate your aim first, fight through the graveyard to the manor, then hold the atrium, clear the target range, face what waits below.<br>
@@ -27,7 +27,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 </script>
 <script>
-const V='1.7', $=id=>document.getElementById(id);
+const V='1.8', $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
 // v1.0 (Gordon): lighting comes only from lights in the rooms — candles,
@@ -37,7 +37,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWid
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 try{renderer.xr.setFramebufferScaleFactor(1.15);}catch(e){}
 renderer.xr.enabled=true;try{renderer.xr.setReferenceSpaceType('local-floor');}catch(e){}renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x04060a);scene.fog=new THREE.FogExp2(0x05070d,0.030);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x04060a);scene.fog=new THREE.FogExp2(0x05070d,0.006); // v1.8: distance fog removed (Gordon)
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,0.05,240);
 const rig=new THREE.Group();rig.position.set(0,0,112);rig.add(camera);camera.position.set(0,1.65,0);scene.add(rig);
 let eyeLift=0; // 1.65 only if session grants 'local' instead of 'local-floor'
@@ -554,7 +554,7 @@ altarPoint=addPoint('crypt','altar',new THREE.Vector3(0,-1.5,-79.6),
 
 // ---- v1.7 LEVEL 1: one long, wide graveyard (Gordon) ----
 // No separate gated areas: a single continuous graveyard z118..10,
-// x -20..20, fog swallowing the distance, waves triggered as the
+// x -20..20, low mist flowing at ground level, waves triggered as the
 // player advances. Doors are opened manually with the A button.
 // Hi-res clear night sky: "Qwantani Moon Noon (Pure Sky)" by Greg
 // Zaal / Jarod Guest, Poly Haven, CC0 (tonemapped JPG resized to
@@ -872,24 +872,24 @@ let moonLightRef=null,cloudDome=null,skyDome=null;
   part(g,_unitSph,rm,0,0,0,.09,.08,.22);
   g.traverse(o=>o.userData.noMerge=true);
   ravens.push({g,wings,phase:R(0,6.28),r:R(7,13),h:R(15,20),sp:R(.25,.45)});}
- // plenty of fog outside + low mist flowing round the tombstones
+ // v1.8: no distance fog — thick low mist flowing round the tombstones
  const mistTex=ctex(256,256,(g,w,h)=>{g.clearRect(0,0,w,h);
-  for(let i=0;i<110;i++){const x=Math.random()*w,y=Math.random()*h,r=R(26,86);
+  for(let i=0;i<170;i++){const x=Math.random()*w,y=Math.random()*h,r=R(26,96);
    const gr=g.createRadialGradient(x,y,2,x,y,r);
-   gr.addColorStop(0,'rgba(196,220,228,.20)');
+   gr.addColorStop(0,'rgba(196,220,228,.34)');
    gr.addColorStop(1,'rgba(196,220,228,0)');
    g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}},3,3);
  for(const [cz,len] of [[102,30],[74,30],[46,30],[22,24]])
-  for(const [y,op,sp] of [[.28,.10,.010],[.62,.07,-.007],[1.05,.04,.005]]){
+  for(const [y,op,sp] of [[.14,.24,.016],[.30,.20,-.012],[.52,.15,.009],[.80,.10,-.007],[1.15,.06,.005]]){
    const mm=new THREE.MeshBasicMaterial({map:mistTex.clone(),color:0x5f7682,transparent:true,
     opacity:op,depthWrite:false,side:THREE.DoubleSide});
    mm.map.needsUpdate=true;mistMats.push({mat:mm,sp});
    const mist=new THREE.Mesh(new THREE.PlaneGeometry(44,len),mm);
    mist.rotation.x=-Math.PI/2;mist.position.set(0,y,cz);
    mist.renderOrder=6;mist.userData.noMerge=true;scene.add(mist);}
- {const n=460,arr=new Float32Array(n*3);mistSeed=new Float32Array(n);
+ {const n=950,arr=new Float32Array(n*3);mistSeed=new Float32Array(n);
   for(let i=0;i<n;i++){mistSeed[i]=Math.random()*100;
-   arr[i*3]=R(-19,19);arr[i*3+1]=R(.2,1.35);arr[i*3+2]=R(12,116);}
+   arr[i*3]=R(-19,19);arr[i*3+1]=R(.06,.85);arr[i*3+2]=R(12,116);}
   mistBase=arr.slice();
   const mg=new THREE.BufferGeometry();
   mg.setAttribute('position',new THREE.BufferAttribute(arr,3));
@@ -897,7 +897,7 @@ let moonLightRef=null,cloudDome=null,skyDome=null;
    gr.addColorStop(0,'rgba(205,226,235,.55)');gr.addColorStop(1,'rgba(205,226,235,0)');
    g.fillStyle=gr;g.fillRect(0,0,w,h);});
   mistPts=new THREE.Points(mg,new THREE.PointsMaterial({map:softTex,color:0xbdd4de,
-   size:2.3,transparent:true,opacity:.07,depthWrite:false,sizeAttenuation:true}));
+   size:3.1,transparent:true,opacity:.14,depthWrite:false,sizeAttenuation:true}));
   mistPts.frustumCulled=false;mistPts.renderOrder=6;
   mistPts.userData.noMerge=true;scene.add(mistPts);}
  // exterior statics cast moon shadows (tombstones, trees, fences, manor)
@@ -2779,12 +2779,13 @@ function updateInner(){const now=performance.now();let dt=Math.min(.05,(now-prev
  if(manorSilhouette){const cyc=(t*.021)%1;
   manorSilhouette.visible=cyc<.42;
   manorSilhouette.position.x=6+Math.sin(cyc/.42*Math.PI*2)*.38;}
- scene.fog.density+=((rig.position.z>10?.034:.023)-scene.fog.density)*Math.min(1,dt*1.4);
+ scene.fog.density+=((rig.position.z>10?.006:.008)-scene.fog.density)*Math.min(1,dt*1.4); // v1.8 no fogging
  for(const mm of mistMats){mm.mat.map.offset.x=t*mm.sp;mm.mat.map.offset.y=t*mm.sp*.37;}
  if(mistPts){const mp=mistPts.geometry.attributes.position;
   for(let i=0;i<mistSeed.length;i++){const sd=mistSeed[i];
-   mp.array[i*3]=mistBase[i*3]+Math.sin(t*.06+sd)*1.6;
-   mp.array[i*3+2]=mistBase[i*3+2]+Math.cos(t*.045+sd*1.3)*1.1;}
+   mp.array[i*3]=mistBase[i*3]+Math.sin(t*.09+sd)*2.6;
+   mp.array[i*3+1]=mistBase[i*3+1]+Math.sin(t*.14+sd*1.7)*.07;
+   mp.array[i*3+2]=mistBase[i*3+2]+Math.cos(t*.07+sd*1.3)*1.8;}
   mp.needsUpdate=true;}
  for(const rv of ravens){if(rv.perched){ // perched ravens turn heads, shuffle
    rv.perched.rotation.y+=Math.sin(t*.35+rv.phase)*.0016;
@@ -3090,7 +3091,7 @@ function updateInner(){const now=performance.now();let dt=Math.min(.05,(now-prev
  else if(state==='toGrave2'&&rig.position.z<72)startGrave(2);
  else if(state==='grave2'){
   if(alive===0){setObjective('TO THE MANOR →');
-   showPanel(['CRYPTS CLEAR','The manor looms through the fog…'],3.5);
+   showPanel(['CRYPTS CLEAR','The manor looms through the mist…'],3.5);
    state='toGrave3';}}
  else if(state==='toGrave3'&&rig.position.z<38)startGrave(3);
  else if(state==='grave3'){
@@ -3274,7 +3275,7 @@ drapes(7.72,-38.5,1,1.08);drapes(-5.72,-52,-1,.8);drapes(8.72,-70,1,.85);
  box(.5,.34,.06,M.brass,-.7,2.05,.1,g);cyl(.035,.3,M.bone,.72,1.98,.1,g);}
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.45;
-scene.fog.density=.023;
+scene.fog.density=.008; // v1.8: fog removed, low mist instead
 RM.jacquard.side=THREE.DoubleSide;
 scene.traverse(o=>{if(o.isHemisphereLight)o.intensity=.85;});
 
@@ -3284,7 +3285,7 @@ scene.traverse(o=>{if(o.isHemisphereLight)o.intensity=.85;});
 // with balustrade, arched gothic window, corridor arches, patterned tile,
 // panel mouldings, radiators, cobwebs, debris. Statics merge below;
 // only the glow planes/webs and one green light add draw calls.
-{scene.fog.color.set(0x04100a);scene.fog.density=.023;
+{scene.fog.color.set(0x04100a);scene.fog.density=.008; // v1.8: fog removed, low mist instead
  scene.traverse(o=>{if(o.isHemisphereLight){o.color.set(0x3d5a4a);o.intensity=.55;}});
  // glazed French-door panes on the hall divider door (moves with it)
  const greenPaneTex=ctex(128,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);
@@ -3387,11 +3388,11 @@ scene.traverse(o=>{if(o.isHemisphereLight)o.intensity=.85;});
  debris(1.2,-5.5,5);
 }
 
-// ---- v1.0 illuminated fog: light haze catching the room lights ----
-// Fog a touch denser and greener so distance melts into the lit haze;
+// ---- illuminated haze: light catching the room lights ----
+// v1.8: distance fog removed (Gordon); low mist/haze layers carry it;
 // soft additive glow points around every flame/window/fireplace (one
 // draw call), and slow-drifting low haze layers in each room.
-scene.fog.color.set(0x0a1710);scene.fog.density=.023; // v1.2: more fog (Gordon)
+scene.fog.color.set(0x0a1710);scene.fog.density=.008; // v1.8: fog removed, low mist instead // v1.2: more fog (Gordon)
 {scene.updateMatrixWorld(true);
  const glowPos=[],glowCol=[];
  const warm=[1,.62,.28],cool=[.45,.68,.95],green=[.4,1,.55];
@@ -3432,7 +3433,7 @@ scene.fog.color.set(0x0a1710);scene.fog.density=.023; // v1.2: more fog (Gordon)
   for(const y of[.45,1.15]){
    const hz=new THREE.Mesh(new THREE.PlaneGeometry(hw*2,z0-z1),
     new THREE.MeshBasicMaterial({map:hazeTex,transparent:true,
-     opacity:y<1?.27:.16,depthWrite:false,
+     opacity:y<1?.36:.22,depthWrite:false,
      blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
    hz.rotation.x=-Math.PI/2;hz.position.set(0,y,(z0+z1)/2);
    hz.userData.noMerge=true;hz.renderOrder=4;scene.add(hz);}}
@@ -3572,17 +3573,17 @@ scene.traverse(o=>{if(o.isMesh&&o.material===RM.cabinet&&
 // Low-poly merged models, few draw calls. They wander their own room,
 // pause and sniff, and flee the player, gunfire and muzzle flash.
 const critters=[];let critterSndT=0;
-// v1.7: black, smaller, hairy — streaked fur texture + bristle shell
-const _furTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#0a0a0b';g.fillRect(0,0,w,h);
- for(let i=0;i<5200;i++){const x=Math.random()*w,y=Math.random()*h;
-  g.strokeStyle=`rgba(${R(28,66)|0},${R(28,60)|0},${R(30,62)|0},${R(.35,.9)})`;
+// v1.8: near-black rats, finer darker fur + bristle shell (Gordon: blacker, less cartoony)
+const _furTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#030304';g.fillRect(0,0,w,h);
+ for(let i=0;i<9000;i++){const x=Math.random()*w,y=Math.random()*h;
+  g.strokeStyle=`rgba(${R(8,34)|0},${R(8,32)|0},${R(10,36)|0},${R(.4,.95)})`;
   g.lineWidth=1;g.beginPath();g.moveTo(x,y);
   g.lineTo(x+R(-3,3),y+R(5,13));g.stroke();}},2,2);
-const _ratFur=new THREE.MeshStandardMaterial({map:_furTex,color:0x777777,roughness:1});
-const _ratFur2=new THREE.MeshStandardMaterial({map:_furTex,color:0x555555,roughness:1});
-const _pink=new THREE.MeshStandardMaterial({color:0x6e4a44,roughness:.9});
-const _spiderM=new THREE.MeshStandardMaterial({map:_furTex,color:0x666666,roughness:.95});
-const _spiderM2=new THREE.MeshStandardMaterial({map:_furTex,color:0x4c4c4c,roughness:.95});
+const _ratFur=new THREE.MeshStandardMaterial({map:_furTex,color:0x232323,roughness:1});
+const _ratFur2=new THREE.MeshStandardMaterial({map:_furTex,color:0x141414,roughness:1});
+const _pink=new THREE.MeshStandardMaterial({color:0x241a18,roughness:.95}); // v1.8 dark skin, no cartoon pink
+const _spiderM=new THREE.MeshStandardMaterial({map:_furTex,color:0x2b2b2b,roughness:.95});
+const _spiderM2=new THREE.MeshStandardMaterial({map:_furTex,color:0x1a1a1a,roughness:.95});
 const _hairM=new THREE.MeshBasicMaterial({color:0x050505});
 function addBristles(parent,cx,cy,cz,rx,ry,rz,n,len=.045){
  const holder=new THREE.Group();parent.add(holder);
@@ -3601,25 +3602,32 @@ function addBristles(parent,cx,cy,cz,rx,ry,rz,n,len=.045){
 const _eyeM=new THREE.MeshBasicMaterial({color:0x0a0a0a});
 function makeRat(dark){const g=new THREE.Group(),fur=dark?_ratFur2:_ratFur;
  const body=new THREE.Group();g.add(body);
- part(body,_unitSph,fur,0,.13,0,.105,.095,.21); // body, head toward -Z
- part(body,_unitSph,fur,0,.15,-.2,.075,.07,.1); // head
- const snout=new THREE.Mesh(new THREE.ConeGeometry(.045,.13,8),fur);
- snout.position.set(0,.125,-.32);snout.rotation.x=-Math.PI/2;body.add(snout);
- part(body,_unitSph,_pink,0,.125,-.385,.016,.014,.016); // nose
+ // v1.8: long low tapered body, narrow head — silhouette, not cartoon
+ part(body,_unitSph,fur,0,.105,.03,.088,.078,.23); // torso, head toward -Z
+ part(body,_unitSph,fur,0,.115,.17,.082,.075,.12); // haunches
+ part(body,_unitSph,fur,0,.12,-.19,.058,.054,.105); // narrow head
+ const snout=new THREE.Mesh(new THREE.ConeGeometry(.033,.17,10),fur);
+ snout.position.set(0,.095,-.335);snout.rotation.x=-Math.PI/2+.12;body.add(snout);
+ part(body,_unitSph,_pink,0,.085,-.415,.011,.009,.012); // dark nose
  for(const sd of[-1,1]){
-  part(body,_unitSph,_pink,sd*.055,.225,-.16,.032,.04,.014); // ears
-  part(body,_unitSph,_eyeM,sd*.048,.175,-.265,.013,.013,.013); // eyes
-  for(const zz of[-.13,.14]){const leg=cyl(.016,.13,fur,sd*.085,.06,zz,body);
-   leg.rotation.z=sd*.5;}}
- addBristles(body,0,.15,-.02,.105,.095,.24,90,.05);
+  const ear=part(body,_unitSph,fur,sd*.042,.175,-.145,.024,.03,.008); // small tucked ears
+  ear.rotation.z=sd*.5;ear.rotation.x=-.4;
+  part(body,_unitSph,_eyeM,sd*.04,.145,-.25,.0105,.0105,.0105); // bead eyes
+  // whiskers: fine dark bristles fanning from the muzzle
+  for(let wi=0;wi<5;wi++){const wk=cyl(.0016,.15,_hairM,sd*.055,.085,-.36,body);
+   wk.rotation.z=sd*(1.15+wi*.13);wk.rotation.y=sd*(.25+wi*.16);}
+  for(const zz of[-.14,.16]){const leg=cyl(.013,.11,fur,sd*.07,.045,zz,body);
+   leg.rotation.z=sd*.55;leg.rotation.x=zz<0?.25:-.3;
+   part(body,_unitSph,_pink,sd*.095,.012,zz-.035,.016,.008,.032);}} // feet
+ addBristles(body,0,.12,0,.088,.078,.27,150,.055);
  mergeChildren(body);
- const tail=new THREE.Group();tail.position.set(0,.13,.2);g.add(tail);
+ const tail=new THREE.Group();tail.position.set(0,.10,.27);g.add(tail);
  let px=0,pz=0;
- for(let i=0;i<5;i++){const seg=cyl(.011-i*.0016,.11,_pink,px,.005-i*.012,pz+.05,tail);
-  seg.rotation.x=Math.PI/2.25;seg.rotation.y=Math.sin(i*1.2)*.35;
-  px+=Math.sin(i*1.2)*.035;pz+=.095;}
+ for(let i=0;i<7;i++){const seg=cyl(.0085-i*.0009,.10,_pink,px,-.01-i*.011,pz+.045,tail);
+  seg.rotation.x=Math.PI/2.15;seg.rotation.y=Math.sin(i*1.1)*.3;
+  px+=Math.sin(i*1.1)*.03;pz+=.085;}
  mergeChildren(tail);
- g.scale.setScalar(.68); // smaller (v1.7)
+ g.scale.setScalar(.72);
  g.traverse(o=>{o.userData.noMerge=true;});
  scene.add(g);return{g,body,tail};}
 function makeSpider(big){const g=new THREE.Group(),mat=big?_spiderM2:_spiderM;
@@ -3663,7 +3671,7 @@ function addCritter(kind,zoneName,x,z,big=false){
  scene.add(placeholder);
  const c={kind,g:placeholder,body:null,tail:null,legGroups:null,
   built:false,big,zone:_zones[zoneName],target:null,pauseT:R(.5,3),
-  speed:kind==='rat'?R(1.1,1.7):R(.55,.95),phase:R(0,9),scared:0,heading:R(0,6.28)};
+  speed:kind==='rat'?R(1.5,2.2):R(.55,.95),phase:R(0,9),scared:0,heading:R(0,6.28),vel:0,burst:R(.4,1.6),weave:R(0,9)};
  c.g.rotation.y=c.heading;critters.push(c);return c;}
 function ensureCritterBuilt(c){if(c.built)return;c.built=true;
  const made=c.kind==='rat'?makeRat(Math.random()<.5):makeSpider(c.big);
@@ -3696,31 +3704,47 @@ function updateCritters(dt,t){critterSndT-=dt;
   ensureCritterBuilt(c);c.g.visible=true;
   if(dPlayer<2.3||(flash&&dPlayer<7))c.scared=Math.max(c.scared,1.4);
   c.scared=Math.max(0,c.scared-dt);
-  if(c.pauseT>0&&c.scared<=0){c.pauseT-=dt;
-   // idle: rat sniffs (body pitch), spider sits still, legs settle
-   if(c.kind==='rat'){c.body.rotation.x=Math.sin(t*7+c.phase)*.07;
-    c.tail.rotation.y=Math.sin(t*2.2+c.phase)*.25;}
+  if(c.pauseT>0&&c.scared<=0){c.pauseT-=dt;c.vel=Math.max(0,(c.vel||0)-dt*6);
+   // idle: rat rears and sniffs the air, whisker/head twitches, tail curls
+   if(c.kind==='rat'){const sniff=Math.max(0,Math.sin(t*1.7+c.phase));
+    c.body.rotation.x=-.16*sniff+Math.sin(t*11+c.phase)*.025*sniff;
+    c.body.position.y=.035*sniff;
+    c.body.rotation.y=Math.sin(t*2.6+c.phase)*.14*sniff;
+    c.tail.rotation.y=Math.sin(t*1.8+c.phase)*.35;}
    else c.legGroups.forEach((lg,i)=>lg.rotation.x*=.9);
-   if(c.pauseT<=0)c.target=critterTarget(c);
+   if(c.pauseT<=0){c.target=critterTarget(c);c.burst=R(.35,1.5);}
    continue;}
   if(!c.target||c.scared>0&&c.pauseT>0)c.target=critterTarget(c,rig.position);
   if(c.scared>0&&Math.random()<dt*2)c.target=critterTarget(c,rig.position);
   const dx=c.target.x-p.x,dz=c.target.z-p.z,dist=Math.hypot(dx,dz);
   if(dist<.18){c.target=null;c.pauseT=c.scared>0?.05:R(.8,3.6);continue;}
-  const want=Math.atan2(-dx,-dz); // model head is -Z
+  // v1.8 rats: dart in bursts, freeze, dart again; weave as they run.
+  // Spiders keep a steady scuttle. Fleeing rats run flat-out, no bursts.
+  let burstMul=1;
+  if(c.kind==='rat'&&c.scared<=0){c.burst-=dt;
+   if(c.burst<=0){c.pauseT=R(.35,1.6);c.target=null;continue;}
+   burstMul=.55+.75*Math.min(1,c.burst*2.2);}
+  const weave=c.kind==='rat'?Math.sin(t*5.2+c.weave)*.22*(c.scared>0?.4:1):0;
+  const want=Math.atan2(-dx,-dz)+weave; // model head is -Z
   let dh=want-c.heading;
   while(dh>Math.PI)dh-=Math.PI*2;while(dh<-Math.PI)dh+=Math.PI*2;
-  c.heading+=THREE.MathUtils.clamp(dh,-dt*7,dt*7);
+  c.heading+=THREE.MathUtils.clamp(dh,-dt*(c.kind==='rat'?11:7),dt*(c.kind==='rat'?11:7));
   c.g.rotation.y=c.heading;
-  const sp=c.speed*(c.scared>0?2.1:1);
+  const spT=c.speed*(c.scared>0?2.3:burstMul);
+  c.vel=(c.vel||0)+(spT-(c.vel||0))*Math.min(1,dt*(c.scared>0?14:9)); // acceleration
+  const sp=c.vel;
   p.x+=-Math.sin(c.heading)*sp*dt;p.z+=-Math.cos(c.heading)*sp*dt;
   p.x=THREE.MathUtils.clamp(p.x,c.zone[0],c.zone[1]);
   p.z=THREE.MathUtils.clamp(p.z,c.zone[2],c.zone[3]);
-  c.phase+=dt*(c.kind==='rat'?16:20)*(c.scared>0?1.5:1);
-  if(c.kind==='rat'){ // scurry bob + tail wag
-   c.body.position.y=Math.abs(Math.sin(c.phase))*.022;
-   c.body.rotation.x=Math.sin(c.phase)*.06;
-   c.tail.rotation.y=Math.sin(c.phase*.7)*.4;
+  c.phase+=dt*(c.kind==='rat'?13+sp*7:20)*(c.scared>0?1.25:1);
+  if(c.kind==='rat'){ // bounding gait: spine flexes, body undulates side to side
+   const bound=Math.sin(c.phase),spN=Math.min(1,sp/2.4);
+   c.body.position.y=Math.abs(bound)*.03*spN;
+   c.body.rotation.x=bound*.13*spN-.04;
+   c.body.rotation.y=Math.sin(c.phase*.5)*.10*spN;
+   c.body.rotation.z=Math.sin(c.phase)*.05*spN;
+   c.tail.rotation.y=Math.sin(c.phase*.55+1.2)*.55; // tail lashes behind
+   c.tail.rotation.x=Math.sin(c.phase)*.12;
    if(critterSndT<=0&&dPlayer<6&&AC){critterSndT=R(.4,1.4);
     const s=spatial(p);
     if(c.scared>0)tone(R(2400,3200),1800,.09,.028*s.vol,'sine',s.pan);
