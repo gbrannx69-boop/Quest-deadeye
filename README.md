@@ -1,11 +1,21 @@
-# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v1.2)
-Level 1 only: gun calibration → move/fight through hall+corridor → defend atrium (3 waves) → target range (8 targets) → boss THE WARDEN (charging brute, glowing core weak point, spawns infected).
+# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v1.3)
+Level 1 only: gun calibration → move/fight through hall+corridor → defend atrium (3 waves) → target range (8 targets) → boss THE WARDEN (swinging/lunging/roaring brute, glowing core weak point, spawns infected).
 Controls VR: dual pistols, trigger fire, flick wrist down to reload (grip fallback), left stick smooth move, right stick smooth turn, no vignette. Calibration: right stick pitch/yaw, shoot bullseye to lock.
 Flat test: WASD/QE, mouse drag aim, click/Space fire, R reload. ?autostart=level skips calibration.
 Single index.html (Three.js embedded). Needs top-level HTTPS (GitHub Pages) for VR.
 
-Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=1.2
+Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=1.3
 
+v1.3: THE WARDEN animated properly — intro + enrage roars (head back,
+jaw wide, chest expanded, arms spread, pitched-down groan sample +
+sub, screen shake, dust), wide alternating arm swings and overhead
+slams up close, committed lunges at mid range, improved charge
+(pawing telegraph, steering, speed ramp, footstep dust/thuds).
+Every attack is telegraphed and ends in a recovery window where the
+core is exposed and damage is +30%; enough poise damage interrupts a
+telegraph into a stagger. Enrages at 66%/33% HP (faster, roars,
+spawns adds, swing->slam combo). Facing locks during committed
+attacks so they can be dodged.
 v1.2: more fog (density .016 -> .023, denser illuminated haze/glows);
 climb-out animations rebuilt — grip/struggle/heave/step-out with one
 hand planted gripping the edge, the other scrabbling and slipping,
