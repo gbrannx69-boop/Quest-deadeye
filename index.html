@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DEADEYE MANOR — Quest VR Horror Shooter v2.3</title>
+<title>DEADEYE MANOR — Quest VR Horror Shooter v2.4</title>
 <script>/* self-update: fetch version.txt, reload once if newer */
-(function(){var CUR='2.3';try{fetch('version.txt?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(!t)return;var v=t.trim();var a=v.split('.').map(Number),b=CUR.split('.').map(Number);for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x>y){if(!sessionStorage.getItem('dm-upd-'+v)){sessionStorage.setItem('dm-upd-'+v,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString());}return;}if(x<y)return;}}).catch(function(){});}catch(e){}})();
+(function(){var CUR='2.4';try{fetch('version.txt?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(!t)return;var v=t.trim();var a=v.split('.').map(Number),b=CUR.split('.').map(Number);for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x>y){if(!sessionStorage.getItem('dm-upd-'+v)){sessionStorage.setItem('dm-upd-'+v,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString());}return;}if(x<y)return;}}).catch(function(){});}catch(e){}})();
 </script>
 <style>html,body{margin:0;height:100%;background:#050505;color:#e8e0d0;font-family:Georgia,serif;overflow:hidden}
 #ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#2a0f0f,#050505 70%);z-index:5;text-align:center;padding:20px}
@@ -11,7 +11,7 @@ button{background:#1a0505;color:#e8d8a8;border:2px solid #8a6a2a;padding:16px 42
 button:hover{background:#3a0a0a}.small{font-size:14px;color:#8a8070;max-width:640px;line-height:1.6}
 #err{color:#f88;max-width:700px;white-space:pre-wrap}
 canvas{display:block}</style></head><body>
-<div id="ui"><h1>DEADEYE MANOR</h1><div class="sub">LEVEL 1 · THE ENTRANCE HALL · v2.3 (v1.4 BUILD)</div>
+<div id="ui"><h1>DEADEYE MANOR</h1><div class="sub">LEVEL 1 · THE ENTRANCE HALL · v2.4</div>
 <button id="vr">ENTER VR</button><button id="flat">PLAY FLAT (TEST)</button>
 <p class="small">Dual pistols · Trigger fire · <b>Flick wrist down to reload</b> · Left stick move · Right stick turn<br>
 Calibrate your aim first, fight through the hall, hold the atrium, clear the target range, face what waits below.<br>
@@ -27,7 +27,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 </script>
 <script>
-const V='2.3', $=id=>document.getElementById(id);
+const V='2.4', $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
 // v1.0 (Gordon): lighting comes only from lights in the rooms — candles,
@@ -2875,55 +2875,110 @@ for(const d of doors)for(const lf of d.leaves)lf.mesh.material=pineDoorMat;
 scene.traverse(o=>{if(o.isMesh&&o.material===RM.cabinet&&
   Math.abs(o.position.z+29.55)<.2)o.material=medievalMat;}); // barricade planks
 
-// ---- v1.4 ambient critters: rats + spiders scurrying about ----
+// ---- ambient critters: updated rats + spiders (v2.4, from v1.8/v2.0) ----
 // Low-poly merged models, few draw calls. They wander their own room,
 // pause and sniff, and flee the player, gunfire and muzzle flash.
 const critters=[];let critterSndT=0;
-const _ratFur=new THREE.MeshStandardMaterial({color:0x4a423c,roughness:1});
-const _ratFur2=new THREE.MeshStandardMaterial({color:0x2e2a28,roughness:1});
-const _pink=new THREE.MeshStandardMaterial({color:0x9a6a62,roughness:.9});
-const _spiderM=new THREE.MeshStandardMaterial({color:0x1c1713,roughness:.85});
-const _spiderM2=new THREE.MeshStandardMaterial({color:0x33241a,roughness:.85});
+// v1.8: near-black rats, finer darker fur + bristle shell (Gordon: blacker, less cartoony)
+const _furTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#030304';g.fillRect(0,0,w,h);
+ for(let i=0;i<9000;i++){const x=Math.random()*w,y=Math.random()*h;
+  g.strokeStyle=`rgba(${R(8,34)|0},${R(8,32)|0},${R(10,36)|0},${R(.4,.95)})`;
+  g.lineWidth=1;g.beginPath();g.moveTo(x,y);
+  g.lineTo(x+R(-3,3),y+R(5,13));g.stroke();}},2,2);
+const _ratFur=new THREE.MeshStandardMaterial({map:_furTex,color:0x232323,roughness:1});
+const _ratFur2=new THREE.MeshStandardMaterial({map:_furTex,color:0x141414,roughness:1});
+const _pink=new THREE.MeshStandardMaterial({color:0x241a18,roughness:.95}); // v1.8 dark skin, no cartoon pink
+const _spiderM=new THREE.MeshStandardMaterial({map:_furTex,color:0x2b2b2b,roughness:.95});
+const _spiderM2=new THREE.MeshStandardMaterial({map:_furTex,color:0x1a1a1a,roughness:.95});
+const _hairM=new THREE.MeshBasicMaterial({color:0x050505});
+function addBristles(parent,cx,cy,cz,rx,ry,rz,n,len=.045){
+ const holder=new THREE.Group();parent.add(holder);
+ for(let i=0;i<n;i++){const th=R(0,6.28),ph=R(-.4,1.15);
+  const x=cx+Math.cos(th)*rx*Math.cos(ph),y=cy+Math.sin(ph)*ry,
+        z=cz+Math.sin(th)*rz*Math.cos(ph);
+  const b=new THREE.Mesh(new THREE.ConeGeometry(.0028,len,4),_hairM);
+  b.position.set(x,y,z);
+  b.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),
+   new THREE.Vector3(x-cx,(y-cy)*1.6,z-cz).normalize());
+  b.raycast=()=>{};holder.add(b);}
+ mergeChildren(holder); // one draw call for all bristles
+ const merged=holder.children[0];
+ if(merged){parent.add(merged);merged.raycast=()=>{};}
+ parent.remove(holder);return merged;}
 const _eyeM=new THREE.MeshBasicMaterial({color:0x0a0a0a});
 function makeRat(dark){const g=new THREE.Group(),fur=dark?_ratFur2:_ratFur;
  const body=new THREE.Group();g.add(body);
- part(body,_unitSph,fur,0,.13,0,.105,.095,.21); // body, head toward -Z
- part(body,_unitSph,fur,0,.15,-.2,.075,.07,.1); // head
- const snout=new THREE.Mesh(new THREE.ConeGeometry(.045,.13,8),fur);
- snout.position.set(0,.125,-.32);snout.rotation.x=-Math.PI/2;body.add(snout);
- part(body,_unitSph,_pink,0,.125,-.385,.016,.014,.016); // nose
+ // v1.8: long low tapered body, narrow head — silhouette, not cartoon
+ part(body,_unitSph,fur,0,.105,.03,.088,.078,.23); // torso, head toward -Z
+ part(body,_unitSph,fur,0,.115,.17,.082,.075,.12); // haunches
+ part(body,_unitSph,fur,0,.12,-.19,.058,.054,.105); // narrow head
+ const snout=new THREE.Mesh(new THREE.ConeGeometry(.033,.17,10),fur);
+ snout.position.set(0,.095,-.335);snout.rotation.x=-Math.PI/2+.12;body.add(snout);
+ part(body,_unitSph,_pink,0,.085,-.415,.011,.009,.012); // dark nose
  for(const sd of[-1,1]){
-  part(body,_unitSph,_pink,sd*.055,.225,-.16,.032,.04,.014); // ears
-  part(body,_unitSph,_eyeM,sd*.048,.175,-.265,.013,.013,.013); // eyes
-  for(const zz of[-.13,.14]){const leg=cyl(.016,.13,fur,sd*.085,.06,zz,body);
-   leg.rotation.z=sd*.5;}}
+  const ear=part(body,_unitSph,fur,sd*.042,.175,-.145,.024,.03,.008); // small tucked ears
+  ear.rotation.z=sd*.5;ear.rotation.x=-.4;
+  part(body,_unitSph,_eyeM,sd*.04,.145,-.25,.0105,.0105,.0105); // bead eyes
+  // whiskers: fine dark bristles fanning from the muzzle
+  for(let wi=0;wi<5;wi++){const wk=cyl(.0016,.15,_hairM,sd*.055,.085,-.36,body);
+   wk.rotation.z=sd*(1.15+wi*.13);wk.rotation.y=sd*(.25+wi*.16);}
+ }
+ addBristles(body,0,.12,0,.088,.078,.27,150,.055);
  mergeChildren(body);
- const tail=new THREE.Group();tail.position.set(0,.13,.2);g.add(tail);
+ // articulated legs: hip/shoulder pivot on the body, upper leg,
+ // knee joint, lower leg and foot — they join and move (Gordon)
+ const legs=[];
+ for(const sd of[-1,1])for(const front of[true,false]){
+  const hip=new THREE.Group();
+  hip.position.set(sd*.062,.162,front?-.135:.155);body.add(hip);
+  part(hip,_unitSph,fur,0,0,0,.026,.026,.026); // shoulder/hip joint
+  const upper=part(hip,_unitCyl,fur,sd*.020,-.042,0,.016,.105,.016);
+  upper.rotation.z=sd*.38;
+  const knee=new THREE.Group();knee.position.set(sd*.040,-.084,0);hip.add(knee);
+  part(knee,_unitSph,fur,0,0,0,.018,.018,.018); // knee joint
+  const lower=part(knee,_unitCyl,fur,sd*-.006,-.038,.004,.011,.085,.011);
+  lower.rotation.z=-sd*.16;
+  part(knee,_unitSph,_pink,sd*-.012,-.082,-.030,.017,.008,.040); // foot
+  legs.push({hip,knee,sd,front,
+   off:((sd<0)===(front))?0:Math.PI});} // diagonal trot pairs
+ const tail=new THREE.Group();tail.position.set(0,.10,.27);g.add(tail);
  let px=0,pz=0;
- for(let i=0;i<5;i++){const seg=cyl(.011-i*.0016,.11,_pink,px,.005-i*.012,pz+.05,tail);
-  seg.rotation.x=Math.PI/2.25;seg.rotation.y=Math.sin(i*1.2)*.35;
-  px+=Math.sin(i*1.2)*.035;pz+=.095;}
+ for(let i=0;i<7;i++){const seg=cyl(.0085-i*.0009,.10,_pink,px,-.01-i*.011,pz+.045,tail);
+  seg.rotation.x=Math.PI/2.15;seg.rotation.y=Math.sin(i*1.1)*.3;
+  px+=Math.sin(i*1.1)*.03;pz+=.085;}
  mergeChildren(tail);
+ g.scale.setScalar(.72);
  g.traverse(o=>{o.userData.noMerge=true;});
- scene.add(g);return{g,body,tail};}
+ scene.add(g);return{g,body,tail,legs};}
 function makeSpider(big){const g=new THREE.Group(),mat=big?_spiderM2:_spiderM;
  const body=new THREE.Group();g.add(body);
  part(body,_unitSph,mat,0,.14,.13,.11,.1,.15); // abdomen
  part(body,_unitSph,mat,0,.13,-.06,.075,.065,.085); // cephalothorax
  for(const sd of[-1,1])part(body,_unitSph,_eyeM,sd*.03,.16,-.135,.014,.014,.014);
+ addBristles(body,0,.14,.05,.12,.1,.2,110,.055);
  mergeChildren(body);
- const legGroups=[];
- for(const sd of[-1,1]){const lg=new THREE.Group();lg.position.set(0,.13,0);
-  g.add(lg);legGroups.push(lg);
-  for(let i=0;i<4;i++){const z=-.09+i*.075,spread=.16+i*.035;
-   const upper=cyl(.013,.24,mat,sd*(.1+spread*.45),.075,z+(i-1.5)*.05,lg);
-   upper.rotation.z=sd*1.15;upper.rotation.y=(i-1.5)*.38;
-   const lower=cyl(.01,.26,mat,sd*(.2+spread*.75),-.045,z+(i-1.5)*.11,lg);
-   lower.rotation.z=sd*.42;lower.rotation.y=(i-1.5)*.38;}}
- legGroups.forEach(lg=>mergeChildren(lg));
- if(big)g.scale.setScalar(1.45);
+ // articulated legs: coxa pivot on the cephalothorax, femur up to a
+ // knee joint, tibia down to the foot — attached and moving (Gordon)
+ const legs=[];
+ for(const sd of[-1,1])for(let i=0;i<4;i++){
+  const coxa=new THREE.Group();
+  coxa.position.set(sd*.052,.128,-.105+i*.052);body.add(coxa);
+  const baseYaw=sd*(1.5-i)*.38;coxa.rotation.y=baseYaw;
+  part(coxa,_unitSph,mat,0,0,0,.024,.024,.024); // coxa joint
+  const femur=new THREE.Group();coxa.add(femur);
+  const femurMesh=part(femur,_unitCyl,mat,sd*.102,.052,0,.014,.24,.014);
+  femurMesh.rotation.z=sd*1.10;
+  const knee=new THREE.Group();knee.position.set(sd*.205,.104,0);femur.add(knee);
+  part(knee,_unitSph,mat,0,0,0,.020,.020,.020); // knee joint
+  const tibia=new THREE.Group();knee.add(tibia);
+  const tibiaMesh=part(tibia,_unitCyl,mat,sd*.082,-.107,0,.0105,.27,.0105);
+  tibiaMesh.rotation.z=sd*.66;
+  part(tibia,_unitSph,mat,sd*.165,-.214,0,.016,.010,.016); // foot on floor
+  legs.push({coxa,femur,tibia,sd,index:i,baseYaw,
+   off:((i%2===0)===(sd>0))?0:Math.PI});} // alternating tetrapod gait
+ g.scale.setScalar(big?.95:.62); // small spiders only (v2.0)
  g.traverse(o=>{o.userData.noMerge=true;});
- scene.add(g);return{g,body,legGroups};}
+ scene.add(g);return{g,body,legs};}
 // room zones: [minX,maxX,minZ,maxZ] inset from walls; critters stay home
 const _zones={hall:[-6.3,6.3,-7.2,9.2],corridor:[-2.5,2.5,-23.2,-8.8],
  atrium:[-7.3,7.3,-43.2,-24.8],range:[-5.3,5.3,-59.2,-44.8],
@@ -2939,11 +2994,19 @@ function critterTarget(c,fleeFrom){const zn=c.zone;
    z:R(zn[2],zn[3])};}
  return{x:R(zn[0],zn[1]),z:R(zn[2],zn[3])};}
 function addCritter(kind,zoneName,x,z,big=false){
- const made=kind==='rat'?makeRat(Math.random()<.5):makeSpider(big);
- made.g.position.set(x,0,z);
- const c={kind,...made,zone:_zones[zoneName],target:null,pauseT:R(.5,3),
-  speed:kind==='rat'?R(1.1,1.7):R(.55,.95),phase:R(0,9),scared:0,heading:R(0,6.28)};
+ // lazy-build (v1.7): model is only built when the player first
+ // approaches its area; until then it is just a placeholder position
+ const placeholder=new THREE.Group();placeholder.position.set(x,0,z);
+ scene.add(placeholder);
+ const c={kind,g:placeholder,body:null,tail:null,legGroups:null,
+  built:false,big,zone:_zones[zoneName],target:null,pauseT:R(.5,3),legs:null,
+  speed:kind==='rat'?R(1.5,2.2):R(.55,.95),phase:R(0,9),scared:0,heading:R(0,6.28),vel:0,burst:R(.4,1.6),weave:R(0,9)};
  c.g.rotation.y=c.heading;critters.push(c);return c;}
+function ensureCritterBuilt(c){if(c.built)return;c.built=true;
+ const made=c.kind==='rat'?makeRat(Math.random()<.5):makeSpider(c.big);
+ made.g.position.copy(c.g.position);made.g.rotation.y=c.heading;
+ scene.remove(c.g);
+ c.g=made.g;c.body=made.body;c.tail=made.tail;c.legs=made.legs;}
 addCritter('rat','hall',-5.8,6);addCritter('rat','hall',5.9,-3);
 addCritter('rat','corridor',-2.3,-14);addCritter('rat','atrium',7,-38);
 addCritter('rat','atrium',-7,-28);addCritter('rat','range',5,-52);
@@ -2960,46 +3023,77 @@ const threadSpider=(()=>{const made=makeSpider(false);
   {color:0xcfc4ae,transparent:true,opacity:.4}));
  line.position.set(-3.4,2.6,1.5);line.userData.noMerge=true;scene.add(line);
  return{...made,line};})();
+function animateRatLegs(c,phase,amount=1){
+ if(!c.legs)return;
+ for(const l of c.legs){const sw=Math.sin(phase+l.off);
+  l.hip.rotation.x=sw*.58*amount;
+  l.hip.rotation.z=l.sd*.10;
+  l.knee.rotation.x=(Math.max(0,-sw)*.85-.18)*amount;}}
+function animateSpiderLegs(c,phase,amount=1){
+ if(!c.legs)return;
+ for(const l of c.legs){const sw=Math.sin(phase+l.off);
+  l.coxa.rotation.y=l.baseYaw+sw*.24*amount;      // swing fore/aft
+  l.femur.rotation.z=Math.max(0,Math.cos(phase+l.off))*.30*amount; // lift
+  l.tibia.rotation.z=-Math.max(0,-sw)*.28*amount;}} // fold on recovery
 function scareCritters(){for(const c of critters){
  if(c.g.position.distanceTo(rig.position)<11)c.scared=Math.max(c.scared,1.6);}}
 function updateCritters(dt,t){critterSndT-=dt;
  const flash=flashLights.some(l=>l.intensity>4);
  for(const c of critters){const p=c.g.position;
   const dPlayer=Math.hypot(p.x-rig.position.x,p.z-rig.position.z);
+  if(dPlayer>52){c.g.visible=false;continue;} // streamed out
+  ensureCritterBuilt(c);c.g.visible=true;
   if(dPlayer<2.3||(flash&&dPlayer<7))c.scared=Math.max(c.scared,1.4);
   c.scared=Math.max(0,c.scared-dt);
-  if(c.pauseT>0&&c.scared<=0){c.pauseT-=dt;
-   // idle: rat sniffs (body pitch), spider sits still, legs settle
-   if(c.kind==='rat'){c.body.rotation.x=Math.sin(t*7+c.phase)*.07;
-    c.tail.rotation.y=Math.sin(t*2.2+c.phase)*.25;}
-   else c.legGroups.forEach((lg,i)=>lg.rotation.x*=.9);
-   if(c.pauseT<=0)c.target=critterTarget(c);
+  if(c.pauseT>0&&c.scared<=0){c.pauseT-=dt;c.vel=Math.max(0,(c.vel||0)-dt*6);
+   // idle: rat rears and sniffs the air, whisker/head twitches, tail curls
+   if(c.kind==='rat'){const sniff=Math.max(0,Math.sin(t*1.7+c.phase));
+    c.body.rotation.x=-.16*sniff+Math.sin(t*11+c.phase)*.025*sniff;
+    c.body.position.y=.035*sniff;
+    c.body.rotation.y=Math.sin(t*2.6+c.phase)*.14*sniff;
+    c.tail.rotation.y=Math.sin(t*1.8+c.phase)*.35;
+    animateRatLegs(c,c.phase,.12);} // legs settle while sniffing
+   else animateSpiderLegs(c,c.phase,.15);
+   if(c.pauseT<=0){c.target=critterTarget(c);c.burst=R(.35,1.5);}
    continue;}
   if(!c.target||c.scared>0&&c.pauseT>0)c.target=critterTarget(c,rig.position);
   if(c.scared>0&&Math.random()<dt*2)c.target=critterTarget(c,rig.position);
   const dx=c.target.x-p.x,dz=c.target.z-p.z,dist=Math.hypot(dx,dz);
   if(dist<.18){c.target=null;c.pauseT=c.scared>0?.05:R(.8,3.6);continue;}
-  const want=Math.atan2(-dx,-dz); // model head is -Z
+  // v1.8 rats: dart in bursts, freeze, dart again; weave as they run.
+  // Spiders keep a steady scuttle. Fleeing rats run flat-out, no bursts.
+  let burstMul=1;
+  if(c.kind==='rat'&&c.scared<=0){c.burst-=dt;
+   if(c.burst<=0){c.pauseT=R(.35,1.6);c.target=null;continue;}
+   burstMul=.55+.75*Math.min(1,c.burst*2.2);}
+  const weave=c.kind==='rat'?Math.sin(t*5.2+c.weave)*.22*(c.scared>0?.4:1):0;
+  const want=Math.atan2(-dx,-dz)+weave; // model head is -Z
   let dh=want-c.heading;
   while(dh>Math.PI)dh-=Math.PI*2;while(dh<-Math.PI)dh+=Math.PI*2;
-  c.heading+=THREE.MathUtils.clamp(dh,-dt*7,dt*7);
+  c.heading+=THREE.MathUtils.clamp(dh,-dt*(c.kind==='rat'?11:7),dt*(c.kind==='rat'?11:7));
   c.g.rotation.y=c.heading;
-  const sp=c.speed*(c.scared>0?2.1:1);
+  const spT=c.speed*(c.scared>0?2.3:burstMul);
+  c.vel=(c.vel||0)+(spT-(c.vel||0))*Math.min(1,dt*(c.scared>0?14:9)); // acceleration
+  const sp=c.vel;
   p.x+=-Math.sin(c.heading)*sp*dt;p.z+=-Math.cos(c.heading)*sp*dt;
   p.x=THREE.MathUtils.clamp(p.x,c.zone[0],c.zone[1]);
   p.z=THREE.MathUtils.clamp(p.z,c.zone[2],c.zone[3]);
-  c.phase+=dt*(c.kind==='rat'?16:20)*(c.scared>0?1.5:1);
-  if(c.kind==='rat'){ // scurry bob + tail wag
-   c.body.position.y=Math.abs(Math.sin(c.phase))*.022;
-   c.body.rotation.x=Math.sin(c.phase)*.06;
-   c.tail.rotation.y=Math.sin(c.phase*.7)*.4;
+  c.phase+=dt*(c.kind==='rat'?13+sp*7:20)*(c.scared>0?1.25:1);
+  if(c.kind==='rat'){ // bounding gait: spine flexes, body undulates side to side
+   const bound=Math.sin(c.phase),spN=Math.min(1,sp/2.4);
+   c.body.position.y=Math.abs(bound)*.03*spN;
+   c.body.rotation.x=bound*.13*spN-.04;
+   c.body.rotation.y=Math.sin(c.phase*.5)*.10*spN;
+   c.body.rotation.z=Math.sin(c.phase)*.05*spN;
+   c.tail.rotation.y=Math.sin(c.phase*.55+1.2)*.55; // tail lashes behind
+   c.tail.rotation.x=Math.sin(c.phase)*.12;
+   animateRatLegs(c,c.phase,Math.min(1,spN+.25));
    if(critterSndT<=0&&dPlayer<6&&AC){critterSndT=R(.4,1.4);
     const s=spatial(p);
     if(c.scared>0)tone(R(2400,3200),1800,.09,.028*s.vol,'sine',s.pan);
     else noise(.12,2600,.02*s.vol,'bandpass',s.pan);}}
-  else{ // spider legs scuttle in alternating pairs
-   c.legGroups[0].rotation.x=Math.sin(c.phase)*.14;
-   c.legGroups[1].rotation.x=Math.sin(c.phase+Math.PI)*.14;
+  else{ // spider legs scuttle in alternating tetrapods
+   animateSpiderLegs(c,c.phase,1);
    c.body.position.y=Math.abs(Math.sin(c.phase*2))*.008;
    if(critterSndT<=0&&dPlayer<4&&AC){critterSndT=R(.5,1.6);
     const s=spatial(p);noise(.16,3400,.014*s.vol,'bandpass',s.pan);}}}
@@ -3011,8 +3105,7 @@ function updateCritters(dt,t){critterSndT-=dt;
  ts.g.rotation.z=Math.sin(t*.8)*.12;
  ts.line.position.y=ts.g.position.y;
  ts.line.scale.y=4.6-ts.g.position.y;
- ts.legGroups[0].rotation.x=Math.sin(t*6)*.1;
- ts.legGroups[1].rotation.x=Math.sin(t*6+Math.PI)*.1;}
+ animateSpiderLegs(ts,t*6,.8);}
 
 // merge all static dressing into a handful of draw calls
 const mergedStatics=[];
