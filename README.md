@@ -1,11 +1,19 @@
-# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v1.7)
+# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v1.8)
 Level 1 is one long, wide graveyard (no separate gated areas): gun calibration at the entrance → explore → zombie waves climb from graves / step from mausoleums as you advance → manor front → press A at the big doors (bell tolls) into Level 2, the existing interior: explore hall → ambush → corridor → defend atrium (3 waves) → target range (8 targets) → boss THE WARDEN (swinging/lunging/roaring brute, glowing core weak point, spawns infected). Giant poison-spitting spiders (max 2 per graveyard stretch), bone-stripped zombies and fat acid-vomiting zombies join the horde.
 Controls VR: dual pistols, trigger fire, point gun down + B/Y to reload (flick/grip fallbacks), A opens doors when the way is clear, left stick smooth move, right stick smooth turn, no vignette. Calibration: right stick pitch/yaw, shoot bullseye to lock.
 Flat test: WASD/QE, mouse drag aim, click/Space fire, R reload, F opens doors. ?autostart=level skips calibration.
 Single index.html (Three.js embedded). Needs top-level HTTPS (GitHub Pages) for VR.
 
-Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=1.7
+Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=1.8
 
+v1.8: distance fogging removed (Gordon) — atmosphere now from
+thicker low-lying flowing mist (five ground layers per graveyard
+stretch, ~950 drifting mist puffs below knee height, denser indoor
+haze). Rats rebuilt near-black and less cartoony: long low tapered
+body, narrow head, small tucked ears, dark skin (no pink), whiskers,
+feet; movement is burst-and-freeze scurrying with acceleration,
+weaving, bounding spine-flex gait, tail lashing, rear-up sniffing
+pauses, and flat-out fleeing.
 v1.7: area streaming (load on the fly) — merged statics grouped
 into six zones (far/mid/near graveyard, hall, atrium, crypt); only
 the player's zone and its neighbours render/cast shadows, distant
