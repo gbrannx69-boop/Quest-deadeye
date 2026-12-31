@@ -1,11 +1,21 @@
-# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v1.3)
-Level 1 only: gun calibration → move/fight through hall+corridor → defend atrium (3 waves) → target range (8 targets) → boss THE WARDEN (swinging/lunging/roaring brute, glowing core weak point, spawns infected).
+# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v1.4)
+Level 1 only: gun calibration → explore the hall (rats/spiders, no zombies yet) → ambush → corridor → defend atrium (3 waves) → target range (8 targets) → boss THE WARDEN (swinging/lunging/roaring brute, glowing core weak point, spawns infected).
 Controls VR: dual pistols, trigger fire, flick wrist down to reload (grip fallback), left stick smooth move, right stick smooth turn, no vignette. Calibration: right stick pitch/yaw, shoot bullseye to lock.
 Flat test: WASD/QE, mouse drag aim, click/Space fire, R reload. ?autostart=level skips calibration.
 Single index.html (Three.js embedded). Needs top-level HTTPS (GitHub Pages) for VR.
 
-Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=1.3
+Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=1.4
 
+v1.4: ambient rats (8) and spiders (6, plus one lowering on a silk
+thread in the hall) scurry about every room — wall-hugging wander,
+sniff pauses, fleeing the player, gunfire and muzzle flash, faint
+squeaks/skittering. Intro: after calibration you walk the entrance
+hall with no zombies until you reach the far green doors, then the
+ambush starts; corridor infected only spawn once the hall is cleared.
+Progression doors rebuilt as proper hinged double leaves swinging
+away from the player into the next room (creak + thud), opening
+automatically when each section is cleared (hall, corridor, atrium
+waves, target range), collider dropping as they part.
 v1.3: THE WARDEN animated properly — intro + enrage roars (head back,
 jaw wide, chest expanded, arms spread, pitched-down groan sample +
 sub, screen shake, dust), wide alternating arm swings and overhead
