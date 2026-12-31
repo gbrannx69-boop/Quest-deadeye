@@ -1,11 +1,17 @@
-# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v1.0)
+# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v1.1)
 Level 1 only: gun calibration → move/fight through hall+corridor → defend atrium (3 waves) → target range (8 targets) → boss THE WARDEN (charging brute, glowing core weak point, spawns infected).
 Controls VR: dual pistols, trigger fire, flick wrist down to reload (grip fallback), left stick smooth move, right stick smooth turn, no vignette. Calibration: right stick pitch/yaw, shoot bullseye to lock.
 Flat test: WASD/QE, mouse drag aim, click/Space fire, R reload. ?autostart=level skips calibration.
 Single index.html (Three.js embedded). Needs top-level HTTPS (GitHub Pages) for VR.
 
-Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=1.0
+Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=1.1
 
+v1.1: eye glow seated in the model's actual eye sockets (measured
+from the GLB; v1.0 sat on the cheeks); gunshot replaced with the
+louder front/echo 1911 takes layered with close-mic crack, low-mid
+boom and hall slap echoes through a master compressor (v1.0 sounded
+silenced/thin); crawlers now truly prone — torso low, hand-target IK
+plants and drags hands on the floor, entrails trailing behind.
 v1.0: ragdoll deaths (spring-damper joints, topple with floor bounce,
 limbs flop and settle); lighting only from room lights (candles,
 chandeliers, fireplace, moon windows, green glazed doors — player
@@ -37,11 +43,13 @@ photo textures and haunted-house shading (aged wallpaper, peeling paint, wood
 wainscot/skirting/coving, parquet and stone floors, ceilings, drapes, fireplace).
 
 ## Sound credits
-- 1911 pistol gunshots (2 takes), magazine out and slide rack:
-  recorded by Still North Media, public domain via DailySounds
-  (https://dailysounds.org/sounds/20137 and related 1911 recordings;
+- 1911 pistol gunshots, magazine out and slide rack: recorded by
+  Still North Media, public domain via DailySounds
+  (https://dailysounds.org/sounds/20135 and
+  https://dailysounds.org/sounds/20137 plus related 1911 takes;
   source collection: Free Firearm Sound Library, archive.org).
-  Trimmed/mono-ised and embedded.
+  v1.1 shot = echo/front takes layered with close-mic crack, added
+  low-mid boom and hall echoes, trimmed and embedded.
 - Zombie groans (6 samples): "Zombies Sound Pack" by artisticdude,
   CC0 1.0, OpenGameArt — https://opengameart.org/content/zombies-sound-pack
   Trimmed/mono-ised and embedded. Other sounds remain modelled.
