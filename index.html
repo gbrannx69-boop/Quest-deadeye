@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DEADEYE MANOR — Quest VR Horror Shooter v2.0</title>
+<title>DEADEYE MANOR — Quest VR Horror Shooter v2.1</title>
 <script>/* self-update: fetch version.txt, reload once if newer */
 (function(){var CUR='2.0';try{fetch('version.txt?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(!t)return;var v=t.trim();var a=v.split('.').map(Number),b=CUR.split('.').map(Number);for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x>y){if(!sessionStorage.getItem('dm-upd-'+v)){sessionStorage.setItem('dm-upd-'+v,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString());}return;}if(x<y)return;}}).catch(function(){});}catch(e){}})();
 </script>
@@ -11,7 +11,7 @@ button{background:rgba(26,5,5,.88);color:#e8d8a8;border:2px solid #8a6a2a;paddin
 button:hover{background:#3a0a0a}.small{font-size:14px;color:#cbbfa4;max-width:640px;line-height:1.6;margin-top:auto;text-shadow:0 1px 6px #000}
 #err{color:#f88;max-width:700px;white-space:pre-wrap}
 canvas{display:block}</style></head><body>
-<div id="ui"><h1>DEADEYE MANOR</h1><div class="sub">ONE ROOM · SURVIVE 10 WAVES · v2.0</div>
+<div id="ui"><h1>DEADEYE MANOR</h1><div class="sub">ONE ROOM · SURVIVE 10 WAVES · v2.1</div>
 <button id="vr">ENTER VR</button><button id="flat">PLAY FLAT (TEST)</button>
 <p class="small">Dual pistols · Trigger fire · <b>Point gun down + B to reload</b> · <b>Hold A to repair boards</b> · Left stick move · Right stick turn<br>
 Calibrate your aim, then hold the one room: zombies tear through the boarded doors and windows. Repair the boards with A, survive 10 waves, then face the Warden.<br>
@@ -27,7 +27,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 </script>
 <script>
-const V='2.0', $=id=>document.getElementById(id);
+const V='2.1', $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
 // v1.0 (Gordon): lighting comes only from lights in the rooms — candles,
@@ -37,13 +37,13 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWid
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 try{renderer.xr.setFramebufferScaleFactor(1.15);}catch(e){}
 renderer.xr.enabled=true;try{renderer.xr.setReferenceSpaceType('local-floor');}catch(e){}renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x04060a);scene.fog=new THREE.FogExp2(0x05070d,0.006); // v1.8: distance fog removed (Gordon)
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x020304);scene.fog=new THREE.FogExp2(0x060d09,0.02); // v2.1: much darker, thicker atmosphere (Gordon)
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,0.05,240);
 const rig=new THREE.Group();rig.position.set(0,0,-34);rig.rotation.y=Math.PI;rig.add(camera);camera.position.set(0,1.65,0);scene.add(rig);
 let eyeLift=0; // 1.65 only if session grants 'local' instead of 'local-floor'
-scene.add(new THREE.HemisphereLight(0x46536e,0x0a0705,0.85));
+scene.add(new THREE.HemisphereLight(0x2c4238,0x050403,0.30)); // v2.1 darker ambient
 const roomLights=[]; // every room light, flickered in update
-const doorSpot=new THREE.SpotLight(0x8fe8a8,45,26,.62,.7,1.35);
+const doorSpot=new THREE.SpotLight(0x8fe8a8,34,26,.62,.7,1.35);
 doorSpot.position.set(0,2.9,-22.6);doorSpot.target.position.set(0,.4,-30);
 doorSpot.castShadow=true;doorSpot.shadow.mapSize.set(2048,2048);
 doorSpot.shadow.camera.near=.5;doorSpot.shadow.camera.far=26;
@@ -61,12 +61,12 @@ function shadowSpot(x,y,z,tx,ty,tz,color,intensity,angle,map=1024){
  scene.add(l);scene.add(l.target);
  l.userData.base=intensity;l.userData.flick=.06;
  l.userData.seed=Math.random()*20;roomLights.push(l);return l;}
-shadowSpot(0,3.55,-34.5,0,0,-34.5,0xffa050,38,1.08);  // room chandelier
-shadowSpot(0,3.4,-43,0,.4,-36,0xff7040,26,.8);        // south door glow
+shadowSpot(0,3.55,-34.5,0,0,-34.5,0xffa050,30,1.08);  // room chandelier
+shadowSpot(0,3.4,-43,0,.4,-36,0xff7040,20,.8);        // south door glow
 // warm/cold area lights at the chandeliers / candelabra down the manor,
 // boosted in v1.0 to carry the rooms now the player torch is gone
-for(const [x,y,z,c,i,d] of [[0,4,-34.5,0xffa040,22,20],[-6.8,2.7,-34,0x7fb2dd,11,13],
- [6.8,2.7,-38.5,0x7fb2dd,9,12],[0,2.8,-25,0x63e68e,10,13],[0,2.8,-43,0xff8a30,10,13]]){
+for(const [x,y,z,c,i,d] of [[0,4,-34.5,0xffa040,15,20],[-6.8,2.7,-34,0x7fb2dd,7,13],
+ [6.8,2.7,-38.5,0x7fb2dd,6,12],[0,2.8,-25,0x63e68e,7,13],[0,2.8,-43,0xff8a30,7,13]]){
  const l=new THREE.PointLight(c,i,d,1.65);l.position.set(x,y,z);scene.add(l);}
 
 // ---------- procedural textures ----------
@@ -228,7 +228,7 @@ for(const z of[-28,-40])for(const x of[-5.6,5.6]){box(.9,4.6,.9,M.stone,x,2.3,z,
 const candleMat=new THREE.MeshBasicMaterial({color:0xffb84d});const flames=[];
 [[-5.02,-28],[5.02,-28],[-5.02,-40],[5.02,-40],[3.4,-43.72]].forEach(([x,z],i)=>{
  box(.16,.7,.16,M.iron,x,2.5,z);const f=new THREE.Mesh(new THREE.SphereGeometry(.06,6,6),candleMat);f.position.set(x,2.95,z);f.scale.y=1.7;scene.add(f);flames.push(f);
- if(i===0){const l=new THREE.PointLight(0xff9a3d,9,12,1.8);l.position.set(x,3,z);scene.add(l);}});
+ if(i===0){const l=new THREE.PointLight(0xff9a3d,6,12,1.8);l.position.set(x,3,z);scene.add(l);}});
 const portraitMats=[0,1,2].map(i=>new THREE.MeshStandardMaterial({map:portraitTex(i),roughness:.95}));
 [[-7.75,-31.8,-1],[7.75,-35.4,1],[-7.75,-38.2,-1]].forEach(([x,z,side],i)=>{
  const g=new THREE.Group();g.position.set(x,2.6,z);
@@ -243,7 +243,7 @@ const bossGlow=new THREE.PointLight(0xff2211,0,18,1.7);bossGlow.position.set(0,2
 const dustMotes=(()=>{const shaftZones=[ // [x,y,z,spreadX,spreadY,spreadZ]
   [-6.2,1.9,-34,1.7,1.6,1.7],[6.2,1.9,-38.5,1.7,1.6,1.7],
   [0,1.8,-26,1.8,1.5,2.2],[0,1.8,-42,1.8,1.5,2.2]];
- const n=1400,pos=new Float32Array(n*3),seed=new Float32Array(n);
+ const n=1900,pos=new Float32Array(n*3),seed=new Float32Array(n);
  for(let i=0;i<n;i++){seed[i]=Math.random()*100;
   if(i<n*.55){const z=shaftZones[i%shaftZones.length];
    pos[i*3]=z[0]+R(-z[3],z[3]);pos[i*3+1]=Math.max(.15,z[1]+R(-z[4],z[4]));
@@ -258,7 +258,7 @@ const dustMotes=(()=>{const shaftZones=[ // [x,y,z,spreadX,spreadY,spreadZ]
   gr.addColorStop(1,'rgba(255,244,214,0)');
   g2.fillStyle=gr;g2.fillRect(0,0,w,h);});
  const pts=new THREE.Points(g,new THREE.PointsMaterial({map:dustTex,color:0xd8c9a0,
-  size:.03,transparent:true,opacity:.5,depthWrite:false,
+  size:.042,transparent:true,opacity:.75,depthWrite:false,
   blending:THREE.AdditiveBlending,sizeAttenuation:true}));
  pts.frustumCulled=false;scene.add(pts);
  return{pts,pos,base:pos.slice(),seed,n};})();
@@ -319,9 +319,9 @@ const moonPaneM=new THREE.MeshBasicMaterial({map:moonTex,transparent:true,opacit
 const winFrameM=new THREE.MeshStandardMaterial({color:0x3d3830,roughness:.9});
 const sheerM=new THREE.MeshStandardMaterial({color:0x9fb8c8,transparent:true,opacity:.34,
  side:THREE.DoubleSide,depthWrite:false,roughness:1});
-const shaftM=new THREE.MeshBasicMaterial({color:0x5f96c4,transparent:true,opacity:.09,
+const shaftM=new THREE.MeshBasicMaterial({color:0x5f96c4,transparent:true,opacity:.16,
  blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
-const poolM=new THREE.MeshBasicMaterial({color:0x4d84b4,transparent:true,opacity:.14,
+const poolM=new THREE.MeshBasicMaterial({color:0x4d84b4,transparent:true,opacity:.20,
  blending:THREE.AdditiveBlending,depthWrite:false});
 function moonWindow(x,z,side,sc=1,light=false){ // side -1 left wall, +1 right wall
  const g=new THREE.Group();g.position.set(x,2.32*sc+.25,z);
@@ -343,7 +343,7 @@ function moonWindow(x,z,side,sc=1,light=false){ // side -1 left wall, +1 right w
  shaft.position.set(0,-1.25,1.65);shaft.rotation.x=-1.02;shaft.userData.noMerge=true;g.add(shaft);
  const pool=new THREE.Mesh(new THREE.PlaneGeometry(3.6*sc,1.8*sc),poolM); // moonlight pool on floor
  pool.rotation.x=-Math.PI/2;pool.position.set(x-side*1.9*sc,.02,z);pool.userData.noMerge=true;scene.add(pool);
- if(light){const l=new THREE.PointLight(0x7fb2dd,13,14,1.8);
+ if(light){const l=new THREE.PointLight(0x7fb2dd,8,14,1.8);
   l.position.set(x-side*1.1,2.7,z);scene.add(l);}}
 moonWindow(-7.78,-34,-1,1.08,true);  // west boarded window
 moonWindow(7.78,-38.5,1,1.08,false); // east boarded window
@@ -1221,13 +1221,24 @@ function zombieAssets(){if(_zombieAssets)return _zombieAssets;
  // v1.0 types: same CC0 model, clothing/skin recoloured per type by
  // classifying atlas pixels (tan jacket / grey cloth / pale skin) and
  // remapping each class to the type palette, shading detail preserved.
- const palettes=[null,
-  [[86,96,58],[96,72,52],[168,178,158]],   // groundskeeper: olive/brown
-  [[74,52,66],[46,54,78],[172,180,188]],   // mourner: plum/blue-grey
-  [[122,58,44],[52,50,52],[186,168,148]],  // rust coat, bloodied
-  [[196,152,124],[182,138,112],[204,168,142]], // fat: bloated flesh all over
-  [[208,198,172],[196,184,156],[216,208,188]], // stripped to bone
-  [[96,26,30],[30,28,34],[196,188,172]]];      // screamer: blood-red coat
+ // v2.1 (Gordon): jackets and hair mixed up per zombie — ten
+ // jacket/trouser/skin/hair palettes, assigned randomly per zombie
+ // (showcase types keep fixed, visibly different palettes).
+ const palettes=[
+  [[150,112,72],[74,66,58],[178,172,150],[38,28,20]],    // tan coat, dark-brown hair
+  [[86,96,58],[96,72,52],[168,178,158],[18,16,14]],       // olive, black hair
+  [[74,52,66],[46,54,78],[172,180,188],[92,88,84]],       // plum, grey hair
+  [[122,58,44],[52,50,52],[186,168,148],[70,38,22]],      // rust, auburn hair
+  [[52,64,86],[58,48,40],[176,170,154],[24,20,18]],       // slate blue, black hair
+  [[96,74,42],[44,58,50],[182,164,140],[128,104,72]],     // mustard brown, dirty-blond hair
+  [[64,44,52],[70,62,54],[168,160,146],[52,52,56]],       // wine, iron-grey hair
+  [[44,58,48],[84,64,48],[188,176,152],[96,62,36]],       // bottle green, brown hair
+  [[104,88,78],[40,44,58],[172,166,150],[150,142,130]],   // ash taupe, white-grey hair
+  [[78,36,34],[54,58,44],[180,162,142],[30,24,20]]];      // oxblood, near-black hair
+ const allPalettes=[...palettes,
+  [[196,152,124],[182,138,112],[204,168,142],[60,44,32]], // 10 fat: bloated flesh
+  [[208,198,172],[196,184,156],[216,208,188],[40,36,30]], // 11 ribcage: stripped to bone
+  [[96,26,30],[30,28,34],[196,188,172],[16,14,14]]];      // 12 screamer: blood-red coat
  let mats=null;
  const map=mkTex(ZOMBIE_DATA.diff,img=>{try{
    const W=img.naturalWidth,H=img.naturalHeight,cv=document.createElement('canvas');
@@ -1241,32 +1252,70 @@ function zombieAssets(){if(_zombieAssets)return _zombieAssets;
            ((mx-mn)<30&&mx>40&&mx<165)?2:
            (mx>145&&(mx-mn)<85&&r>=b)?3:0;}
    const bases=[0,140,95,185];
-   for(let v=1;v<7;v++){const out=new ImageData(new Uint8ClampedArray(d),W,H),o=out.data;
+   for(let v=0;v<allPalettes.length;v++){const out=new ImageData(new Uint8ClampedArray(d),W,H),o=out.data;
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,c=cls[i];if(!c)continue;
-     const t=palettes[v][c-1];
+     const t=allPalettes[v][c-1];
      let f=Math.min(1.65,Math.max(.25,.45+lum[i]/bases[c]*.75));
      let rr=t[0]*f,gg=t[1]*f,bb=t[2]*f;
      if(v===3&&c<3){ // bloodied blotches on the rust-coat type
       const hsh=((x>>4)*73856093^(y>>4)*19349663)>>>0;
       if((hsh%100)<16){rr*=.55;gg*=.22;bb*=.2;}}
-     if(v===4){ // fat: sickly bruised blotches over the flesh
+     if(v===10){ // fat: sickly bruised blotches over the flesh
       const hsh=((x>>3)*2654435761^(y>>3)*40503)>>>0;
       if((hsh%100)<20){rr*=.70;gg*=.80;bb*=.58;}}
-     if(v===6&&c===3){ // screamer: blood-streaked pale skin
+     if(v===12&&c===3){ // screamer: blood-streaked pale skin
       const hsh=((x>>2)*73856093^(y>>5)*19349663)>>>0;
       if((hsh%100)<14){rr*=.62;gg*=.30;bb*=.28;}}
      o[i*4]=rr*.82+d[i*4]*.18;o[i*4+1]=gg*.82+d[i*4+1]*.18;
      o[i*4+2]=bb*.82+d[i*4+2]*.18;}
-    cx.putImageData(out,0,0);
-    const tex=new THREE.CanvasTexture(cv);
+    // v2.1 fix: each palette gets its OWN canvas — sharing one canvas
+    // meant every CanvasTexture showed the last palette painted, so
+    // all zombies wore the same jacket/hair (Gordon, 31 Dec).
+    const pc=document.createElement('canvas');pc.width=W;pc.height=H;
+    const px=pc.getContext('2d');px.putImageData(out,0,0);
+    // v2.1 painted detail, placed by each vertex's own UV so it lands
+    // on the right body part: hair colour on the head top/back/sides
+    // (never the face), and for the ribcage type a drawn ribcage —
+    // pale rib arcs, near-black gaps, sternum and spine — plus drawn
+    // limb bones with dark joints and a skull face with sockets/teeth.
+    const dot=(u,vv,r,style)=>{px.fillStyle=style;px.beginPath();
+     px.arc(u*W,vv*H,r,0,7);px.fill();};
+    const hair=allPalettes[v][3];
+    for(let i=0;i<n;i++){const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2],
+      u=uv[i*2],vv=uv[i*2+1],ax=Math.abs(x);
+     if(y>1.60&&(y>1.72||z>-.045)){const sh=.72+((i*37)%40)/75;
+      dot(u,vv,Math.max(2.5,W*.007),
+       `rgb(${hair[0]*sh|0},${hair[1]*sh|0},${hair[2]*sh|0})`);}
+     if(v===11){ // ribcage type: drawn ribs and bones
+      if(y>.80&&y<1.52&&ax<.30){
+       const band=.5+.5*Math.sin((y-.86)*46);let col;
+       if(ax<.035&&z<-.02)col='rgb(236,224,194)';       // sternum
+       else if(ax<.05&&z>.05)col='rgb(218,204,172)';    // spine
+       else if(band>.45){const sh=1-ax*1.05;            // rib arc
+        col=`rgb(${230*sh|0},${216*sh|0},${180*sh|0})`;}
+       else col='rgb(22,15,11)';                        // gap between ribs
+       dot(u,vv,Math.max(2.5,W*.0058),col);}
+      else if((ax>.16&&y>.72&&y<1.52)||(y<.95&&ax>.03&&y>.05)){
+       const joint=Math.abs(y-1.02)<.05||Math.abs(y-.52)<.05||Math.abs(y-.14)<.04;
+       dot(u,vv,Math.max(2,W*.0042),
+        joint?'rgb(118,102,78)':'rgb(226,212,180)');}   // limb bones
+      else if(y>=1.50){                                 // skull
+       const dEye=Math.hypot(ax-.043,y-1.75,z+.12);let col='rgb(228,216,188)';
+       if(dEye<.065)col='rgb(8,6,5)';                   // eye sockets
+       else if(y>1.53&&y<1.60&&z<-.07)
+        col=((x*220)|0)%2?'rgb(30,22,18)':'rgb(240,232,208)'; // teeth
+       else if(y>1.80)col='rgb(200,188,160)';
+       dot(u,vv,Math.max(2,W*.0048),col);}}}
+    const tex=new THREE.CanvasTexture(pc);
     tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;tex.flipY=false;
-    if(mats&&mats[v]){mats[v].map=tex;mats[v].needsUpdate=true;}}
+    if(mats&&mats[v]){mats[v].map=tex;mats[v].needsUpdate=true;}
+    if(v===9&&bossMat){bossMat.map=tex;bossMat.needsUpdate=true;}}
   }catch(e){}}),normalMap=mkTex(ZOMBIE_DATA.norm);
  normalMap.colorSpace=THREE.NoColorSpace;
- mats=[0,1,2,3,4,5,6].map(()=>
+ mats=allPalettes.map(()=>
   new THREE.MeshStandardMaterial({map,normalMap,roughness:.92,metalness:0}));
  const bossMat=new THREE.MeshStandardMaterial({map,normalMap,color:0xa89898,roughness:.95,metalness:0});
- mats[5].vertexColors=true; // ribcage type: bone shading baked per-vertex
+ mats[11].vertexColors=true; // ribcage type: bone shading baked per-vertex
  // v2.0 new types reshape the model geometry itself (Gordon): the fat
  // zombie bulges at belly/chest/hips/limbs; the ribcage zombie is
  // carved down to rib ridges, limb bones and skull with vertex-colour
@@ -1378,7 +1427,8 @@ function makeInfected(scale=1,boss=false,crawler=false,kind=null,forceVariant=nu
  if(kind==='screamer')props=[.90,1.04,.92];  // lean runner
  const g=new THREE.Group();g.rotation.order='YXZ';
  g.scale.set(scale*.94*props[0],scale*.94*props[1],scale*.94*props[2]);
- const mat=boss?A.bossMat:kind==='skeleton'?A.mats[5]:kind==='fat'?A.mats[4]:kind==='screamer'?A.mats[6]:A.mats[variant];
+ const paletteIdx=boss?9:(forceVariant!=null?forceVariant:(Math.random()*10|0));
+ const mat=boss?A.bossMat:kind==='skeleton'?A.mats[11]:kind==='fat'?A.mats[10]:kind==='screamer'?A.mats[12]:A.mats[paletteIdx];
  const jit=()=>R(.92,1.08),limpSide=Math.random()<.5?-1:1;
  const styleBase=[
   {name:'classic', stride:1.10,fs:.57,lift:.11,roll:.06,yaw:.09,hunch:.19,crouch:.004,reach:1.05,asym:.12,loll:.20,headPitch:0,stance:.13,fsAsym:.015,claw:2.4},
@@ -1386,7 +1436,7 @@ function makeInfected(scale=1,boss=false,crawler=false,kind=null,forceVariant=nu
   {name:'hunched', stride:1.02,fs:.54,lift:.13,roll:.05,yaw:.07,hunch:.42,crouch:.022,reach:1.27,asym:.18,loll:.12,headPitch:.30,stance:.12,fsAsym:.02,claw:3.6},
   {name:'drag',    stride:1.06,fs:.60,lift:.10,roll:.08,yaw:.10,hunch:.28,crouch:.010,reach:1.12,asym:.24,loll:.26,headPitch:.12,stance:.14,fsAsym:.075,claw:2.1}
  ][variant];
- g.userData.variant=variant;g.userData.propZ=props[2];
+ g.userData.variant=variant;g.userData.palette=paletteIdx;g.userData.propZ=props[2];
  // head tilt: randomised direction/amount, a third near-upright,
  // drifting slowly over time so no two zombies loll the same way
  const tiltRoll=Math.random();
@@ -2271,7 +2321,7 @@ function updateInner(){const now=performance.now();let dt=Math.min(.05,(now-prev
  for(const l of roomLights){const b=l.userData.base;
   l.intensity=b*(1+l.userData.flick*(Math.sin(t*11+l.userData.seed)*.6
    +Math.sin(t*23+l.userData.seed*2.7)*.4));}
- doorSpot.intensity=45*(1+.05*Math.sin(t*9.3)+.03*Math.sin(t*21));
+ doorSpot.intensity=34*(1+.05*Math.sin(t*9.3)+.03*Math.sin(t*21));
  if(boss&&!boss.dead)bossGlow.intensity=10+Math.sin(t*5.2)*2.5;
  // dusty air drifts slowly through the rooms and light shafts
  {const dp=dustMotes.pts.geometry.attributes.position,base=dustMotes.base;
@@ -2319,7 +2369,7 @@ function updateInner(){const now=performance.now();let dt=Math.min(.05,(now-prev
  tracers.forEach((tr,i)=>{tr.t-=dt;tr.l.material.opacity=Math.max(0,tr.t*10);
   if(tr.t<=0){scene.remove(tr.l);tracers.splice(i,1);}});
  updateCritters(dt,t);updateEntries(dt);updateStreaming(dt);updateShowcase(dt,t);
- scene.fog.density=.008; // v1.8: no distance fogging (Gordon)
+ scene.fog.density=.02; // v1.8: no distance fogging (Gordon)
  flames.forEach((f,i)=>{const s=1+Math.sin(t*17+i*2.7)*.22+Math.sin(t*29+i)*.12;
   f.scale.set(.06*s,.1*(2-s)*.85,.06*s);});
  chandeliers.forEach((c,i)=>{c.rotation.z=Math.sin(t*.7+i*2)*.022;c.rotation.x=Math.cos(t*.55+i)*.018;});
@@ -2710,10 +2760,10 @@ function roomMat(key,tint=0xffffff,rough=.95){const e=ROOM_TEX[key];
   normalMap:mk(e.nor_gl,false),normalScale:new THREE.Vector2(.7,.7),
   roughnessMap:ROOM_ROUGH[key]?mk(ROOM_ROUGH[key],false):null,
   color:tint,roughness:rough,metalness:0});}
-const RM={wallpaper:roomMat('wallpaper',0xe2d4ba),peeling:roomMat('peeling',0xcabfa8),
- ceiling:roomMat('ceiling',0x9a9184),floorwood:roomMat('floorwood',0xe8d8c0,.62),
- parquet:roomMat('parquet',0xd8c2a4,.58),stonefloor:roomMat('stonefloor',0xb8b0a2,.9),
- blocks:roomMat('blocks',0xa79c8c),cabinet:roomMat('cabinet',0xc4a888,.8),
+const RM={wallpaper:roomMat('wallpaper',0xb8a888),peeling:roomMat('peeling',0xa89a82),
+ ceiling:roomMat('ceiling',0x7d7466),floorwood:roomMat('floorwood',0xbfae94,.62),
+ parquet:roomMat('parquet',0xa88f6e,.58),stonefloor:roomMat('stonefloor',0x98907e,.9),
+ blocks:roomMat('blocks',0x8d8272),cabinet:roomMat('cabinet',0x9a7f5e,.8),
  jacquard:roomMat('jacquard',0x7a2e34,1),carpet:roomMat('carpet',0x9a4a40,1),
  trim:new THREE.MeshStandardMaterial({color:0x2e2118,roughness:.85}),
  coving:new THREE.MeshStandardMaterial({color:0x8d8272,roughness:.95})};
@@ -2773,15 +2823,15 @@ function drapes(x,z,side,sc=1){const g=new THREE.Group();
  for(const sd of[-1,1])part(g,_unitSph,M.brass,sd*1.58,1.72,.18,.07,.07,.07);}
 drapes(-7.72,-34,-1,1.08);drapes(7.72,-38.5,1,1.08);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.45;
-scene.fog.density=.008; // v1.8: fog removed, low mist instead
+renderer.toneMappingExposure=1.22; // v2.1 much darker (Gordon)
+scene.fog.density=.02; // v1.8: fog removed, low mist instead
 RM.jacquard.side=THREE.DoubleSide;
-scene.traverse(o=>{if(o.isHemisphereLight)o.intensity=.85;});
+scene.traverse(o=>{if(o.isHemisphereLight)o.intensity=.30;});
 
 
 // Green glazed panes on the broken north doors + green glow inside.
-{scene.fog.color.set(0x04100a);scene.fog.density=.008;
- scene.traverse(o=>{if(o.isHemisphereLight){o.color.set(0x3d5a4a);o.intensity=.55;}});
+{scene.fog.color.set(0x04100a);scene.fog.density=.02;
+ scene.traverse(o=>{if(o.isHemisphereLight){o.color.set(0x2c4238);o.intensity=.30;}});
  const greenPaneTex=ctex(128,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);
   gr.addColorStop(0,'#c8ffd8');gr.addColorStop(.5,'#7fd89a');gr.addColorStop(1,'#2e6b44');
   g.fillStyle=gr;g.fillRect(0,0,w,h);
@@ -2799,14 +2849,14 @@ scene.traverse(o=>{if(o.isHemisphereLight)o.intensity=.85;});
   box(1.02,.12,.05,RM.trim,0,1.62,-.1,door0);
   box(1.02,.5,.05,RM.cabinet,0,-1.32,-.09,door0);
   box(.07,3.4,.06,RM.trim,-lf.side*.55,0,-.1,door0);}
- const greenGlow=new THREE.PointLight(0x63e68e,12,14,1.7);
+ const greenGlow=new THREE.PointLight(0x63e68e,9,14,1.7);
  greenGlow.position.set(0,2.1,-25.4);scene.add(greenGlow);}
 
 // ---- illuminated haze: light catching the room lights ----
 // v1.8: distance fog removed (Gordon); low mist/haze layers carry it;
 // soft additive glow points around every flame/window (one
 // draw call), and slow-drifting low haze layers in each room.
-scene.fog.color.set(0x0a1710);scene.fog.density=.008; // v1.8: fog removed, low mist instead // v1.2: more fog (Gordon)
+scene.fog.color.set(0x0a1710);scene.fog.density=.02; // v1.8: fog removed, low mist instead // v1.2: more fog (Gordon)
 {scene.updateMatrixWorld(true);
  const glowPos=[],glowCol=[];
  const warm=[1,.62,.28],cool=[.45,.68,.95],green=[.4,1,.55];
@@ -2825,7 +2875,7 @@ scene.fog.color.set(0x0a1710);scene.fog.density=.008; // v1.8: fog removed, low 
  gg.setAttribute('position',new THREE.Float32BufferAttribute(glowPos,3));
  gg.setAttribute('color',new THREE.Float32BufferAttribute(glowCol,3));
  const glows=new THREE.Points(gg,new THREE.PointsMaterial({map:glowTex,
-  size:.62,transparent:true,opacity:.21,depthWrite:false,
+  size:.95,transparent:true,opacity:.34,depthWrite:false,
   blending:THREE.AdditiveBlending,vertexColors:true,sizeAttenuation:true}));
  glows.frustumCulled=false;glows.renderOrder=5;scene.add(glows);
  window.__glowTex=glowTex;
@@ -2833,7 +2883,7 @@ scene.fog.color.set(0x0a1710);scene.fog.density=.008; // v1.8: fog removed, low 
  const hazeTex=ctex(256,256,(g,w,h)=>{g.clearRect(0,0,w,h);
   for(let i=0;i<90;i++){const x=Math.random()*w,y=Math.random()*h,r=R(24,80);
    const gr=g.createRadialGradient(x,y,2,x,y,r);
-   gr.addColorStop(0,'rgba(200,225,205,.16)');
+   gr.addColorStop(0,'rgba(200,225,205,.22)');
    gr.addColorStop(1,'rgba(200,225,205,0)');
    g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
   g.globalCompositeOperation='destination-in';
@@ -2842,10 +2892,10 @@ scene.fog.color.set(0x0a1710);scene.fog.density=.008; // v1.8: fog removed, low 
   fade.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=fade;g.fillRect(0,0,w,h);},1,1);
  window.__hazeTex=hazeTex;
  for(const [z0,z1,hw] of [[-24,-44,8]]){
-  for(const y of[.45,1.15]){
+  for(const [y,op] of [[.28,.42],[.7,.34],[1.15,.26],[1.7,.16]]){
    const hz=new THREE.Mesh(new THREE.PlaneGeometry(hw*2,z0-z1),
     new THREE.MeshBasicMaterial({map:hazeTex,transparent:true,
-     opacity:y<1?.36:.22,depthWrite:false,
+     opacity:op,depthWrite:false,
      blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
    hz.rotation.x=-Math.PI/2;hz.position.set(0,y,(z0+z1)/2);
    hz.userData.noMerge=true;hz.renderOrder=4;scene.add(hz);}}
@@ -2928,16 +2978,51 @@ decor('chair',-6.55,0,-31.2,1.25,1.12,.42);
 decor('commode',7.32,0,-42.3,-Math.PI/2,1.05,.55);
 decor('mirror',7.82,2.1,-42.3,-Math.PI/2,2.15); // above the commode
 // real old-wood textures on doors / barricade / coffins
-function decorTexMat(key,tint){const e=DECOR_DATA.tex[key];
+function decorTexMat(key,tint,rx=1,ry=1){const e=DECOR_DATA.tex[key];
  const mk=(uri,srgb)=>{const img=new Image();const t=new THREE.Texture(img);
-  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.repeat.set(rx,ry);
   if(srgb)t.colorSpace=THREE.SRGBColorSpace;
   img.onload=()=>{t.needsUpdate=true;};img.src=uri;return t;};
  return new THREE.MeshStandardMaterial({map:mk(e.Diffuse,true),
   normalMap:mk(e.nor_gl,false),normalScale:new THREE.Vector2(.7,.7),
   roughnessMap:mk(e.Rough,false),color:tint,roughness:.95});}
-const pineDoorMat=decorTexMat('pineDoor',0xbfae96);
-const medievalMat=decorTexMat('medieval',0xa89880);
+const pineDoorMat=decorTexMat('pineDoor',0x9a8468,1,2);
+const medievalMat=decorTexMat('medieval',0x8a7558,2,1);
+// v2.1 (Gordon): better old wood everywhere — every prop that used the
+// plain plank texture now uses the CC0 Medieval Wood / Rough Pine Door
+// photo textures (diffuse+normal+roughness), darker aged tints.
+const oldWoodMat=decorTexMat('medieval',0x8f7a5e,2,1);
+const oldWoodDarkMat=decorTexMat('pineDoor',0x6f5b45,1,2);
+scene.traverse(o=>{if(!o.isMesh)return;
+ if(o.material===M.wood)o.material=oldWoodMat;
+ else if(o.material===M.woodDark)o.material=oldWoodDarkMat;});
+// v2.1 upgraded object models: beam corbels + iron straps, bookshelf
+// cornice/plinth/pilasters, table shelf + drawer, barrel staves,
+// clock hood, candelabra drip pans. All merge into the statics.
+{for(const z of[-27,-34,-41])for(const x of[-7.35,7.35]){
+  box(.55,.75,.55,oldWoodDarkMat,x,3.95,z);          // corbel
+  box(.2,.38,.46,M.iron,x*.82,4.32,z);}              // beam strap
+ const shelf=new THREE.Group();shelf.position.set(-7.55,0,-28.8);
+ shelf.rotation.y=Math.PI/2;scene.add(shelf);
+ box(2.42,.2,.52,oldWoodDarkMat,0,3.22,-.08,shelf);  // cornice
+ box(2.42,.24,.52,oldWoodDarkMat,0,.12,-.08,shelf);  // plinth
+ for(const sd of[-1,1])box(.16,3.1,.5,oldWoodDarkMat,sd*1.13,1.55,-.08,shelf);
+ const tbl=new THREE.Group();tbl.position.set(-4.6,0,-36.5);
+ tbl.rotation.y=.2;scene.add(tbl);
+ box(1.45,.05,.8,oldWoodDarkMat,0,.18,0,tbl);        // lower shelf
+ box(.62,.16,.04,oldWoodMat,-.3,.66,.52,tbl);        // drawer front
+ part(tbl,_unitSph,M.brass,-.3,.66,.56,.035,.035,.035);
+ for(const [bx,bz] of [[-7.15,-39.8],[7.2,-25.2]])
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*2;      // barrel staves
+   const st=box(.045,.92,.03,oldWoodDarkMat,
+    bx+Math.cos(a)*.365,.48,bz+Math.sin(a)*.365);
+   st.rotation.y=-a;}
+ const clock=new THREE.Group();clock.position.set(-7.35,0,-25.6);
+ clock.rotation.y=Math.PI/2;scene.add(clock);
+ box(1.0,.18,.56,oldWoodDarkMat,0,3.18,0,clock);     // hood cap
+ for(const sd of[-1,1])part(clock,_unitSph,M.brass,sd*.42,3.34,0,.06,.08,.06);
+ for(const [cx,cz] of [[-6.9,-36.8],[6.9,-28.8]])
+  for(const sd of[-1,0,1])cyl(.085,.025,M.brass,cx+sd*.48,1.5,cz);}
 for(const d of doors){if(d.exterior==='gate')continue;for(const lf of d.leaves)lf.mesh.material=pineDoorMat;}
 for(const en of entries)for(const pl of en.planks){ // old-wood boards
  const m=medievalMat.clone();m.transparent=true;
@@ -3015,7 +3100,7 @@ function makeRat(dark){const g=new THREE.Group(),fur=dark?_ratFur2:_ratFur;
   seg.rotation.x=Math.PI/2.15;seg.rotation.y=Math.sin(i*1.1)*.3;
   px+=Math.sin(i*1.1)*.03;pz+=.085;}
  mergeChildren(tail);
- g.scale.setScalar(.72);
+ g.scale.setScalar(.52); // v2.1 smaller rats (Gordon)
  g.traverse(o=>{o.userData.noMerge=true;});
  scene.add(g);return{g,body,tail,legs};}
 function makeSpider(big){const g=new THREE.Group(),mat=big?_spiderM2:_spiderM;
@@ -3044,7 +3129,7 @@ function makeSpider(big){const g=new THREE.Group(),mat=big?_spiderM2:_spiderM;
   part(tibia,_unitSph,mat,sd*.165,-.214,0,.016,.010,.016); // foot on floor
   legs.push({coxa,femur,tibia,sd,index:i,baseYaw,
    off:((i%2===0)===(sd>0))?0:Math.PI});} // alternating tetrapod gait
- g.scale.setScalar(big?.95:.62); // small spiders only (v2.0)
+ g.scale.setScalar(big?.68:.44); // v2.1 smaller spiders (Gordon)
  g.traverse(o=>{o.userData.noMerge=true;});
  scene.add(g);return{g,body,legs};}
 // room zones: [minX,maxX,minZ,maxZ] inset from walls; critters stay home
@@ -3099,7 +3184,7 @@ function animateSpiderLegs(c,phase,amount=1){
   l.tibia.rotation.z=-Math.max(0,-sw)*.28*amount;}} // fold on recovery
 // showcase rat (screen left) + spider (screen right), enlarged so
 // the articulated legs read on the start screen
-[['rat','RAT',2.7,-30.9,1.2],['spider','SPIDER',-2.7,-30.9,1.4]]
+[['rat','RAT',2.7,-30.9,.85],['spider','SPIDER',-2.7,-30.9,1.0]]
  .forEach(([kind,label,bx,bz,sc],i)=>{
   const made=kind==='rat'?makeRat(false):makeSpider(true);
   scene.remove(made.g);made.g.scale.setScalar(sc);
