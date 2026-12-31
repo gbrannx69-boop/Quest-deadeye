@@ -1,11 +1,21 @@
-# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v0.8)
+# DEADEYE MANOR — Quest 3 VR horror pistol shooter (v0.9)
 Level 1 only: gun calibration → move/fight through hall+corridor → defend atrium (3 waves) → target range (8 targets) → boss THE WARDEN (charging brute, glowing core weak point, spawns infected).
 Controls VR: dual pistols, trigger fire, flick wrist down to reload (grip fallback), left stick smooth move, right stick smooth turn, no vignette. Calibration: right stick pitch/yaw, shoot bullseye to lock.
 Flat test: WASD/QE, mouse drag aim, click/Space fire, R reload. ?autostart=level skips calibration.
 Single index.html (Three.js embedded). Needs top-level HTTPS (GitHub Pages) for VR.
 
-Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=0.8
+Play: https://gbrannx69-boop.github.io/Quest-deadeye/?v=0.9
 
+v0.9: planted feet (foot targets + 2-bone IK, gait driven by measured
+ground speed, heel-strike/toe-off, idle settle, smooth turning); four
+zombie types from the same CC0 model (classic, bulky olive groundskeeper,
+gaunt plum mourner, rust-coat drag-leg) via body proportions and runtime
+clothing/skin recolour, each with its own gait/animation style (classic
+shamble, lurch, hunched-fast, drag-leg limp). Mood pass from Gordon's
+references: green glazed French doors with long pane-shadow light pool,
+grand staircase with balustrade, arched gothic window, corridor arch
+ribs, patterned tile floor, wainscot panel mouldings, column radiators,
+extra cobwebs/debris, greener fog/ambient.
 v0.8: undead rebuilt from a real free CC0 zombie model (auto-skinned onto the
 game skeleton, shootable/severable limbs kept); full rooms redo with real CC0
 photo textures and haunted-house shading (aged wallpaper, peeling paint, wood
